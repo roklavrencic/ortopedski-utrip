@@ -1,0 +1,69 @@
+# Zaledje: Supabase
+
+Projekt: `ipxuyqyjhkapbfhayrja`. Stanje: 30. 11. 2026.
+
+Dostop iz aplikacije poteka samo s *publishable* ključem (vloga `anon`). Vse pisanje gre prek RPC funkcij `security definer`, ki preverjajo vhod. Bralec nima računa: naprava ima naključni žeton (`localStorage` `ou-zeton`), baza hrani le njegovo zgoščeno vrednost (`app.tok` = sha256).
+
+## Tabele
+| Tabela | Stolpci | Dostop za `anon` |
+|---|---|---|
+| `posts` | id, data jsonb, published_at, hidden, created_at, updated_at | SELECT, kadar `not hidden and (data->'check' ? 'recheck' or published_at < '2026-11-16 07:00 UTC')` |
+| `settings` | key, value jsonb, updated_at | SELECT vse (ključ `focus`) |
+| `comments` | id, post_id, author_name, body, token_hash, hidden, created_at | SELECT `not hidden` |
+| `signals` | post_id, token_hash, kind (`like`/`save`), created_at | samo prek RPC |
+| `reports` | id, post_id, author_name, body, token_hash, status (`open`/`fixed`/`rejected`), resolution, created_at, resolved_at | samo prek RPC |
+| `suggestions` | id, author_name, topic, details, links[], token_hash, status (`review`/`approved`/`declined`/`done`), review_note, published_post_id, created_at, updated_at, files_deleted | samo prek RPC |
+| `suggestion_files` | id, suggestion_id (fk, cascade), n, name, mime, size, data bytea, text, created_at | samo prek RPC |
+| `push_subs` | endpoint (pk), p256dh, auth, created_at, last_seen, off_at, is_admin | brez (RLS, ni politik) |
+| `push_log` | post_id (pk), created_at, sent_at | brez; ključi oblike `<id objave>`, `dnevno-YYYY-MM-DD`, `predlog-<uuid>` |
+| `app_secrets` | name, hash | brez; `admin` = sha256 skrbniškega ključa |
+| `app.config` | key, value | shema `app` ni dostopna `anon`; hrani `vapid_public`, `vapid_private` (**skrivnost**) in `dnevno_zdaj` |
+
+## RPC funkcije za bralce (`anon`)
+- `post_stats()` vrne število všečkov in komentarjev na objavo.
+- `set_signal(p_post, p_kind, p_on, p_token)` zabeleži všeček ali shranitev.
+- `add_comment(p_post, p_name, p_body, p_token)` in `delete_comment(p_id, p_token)`: omejitev 3 na minuto in 50 na dan.
+- `add_report(p_post, p_name, p_body, p_token)` in `my_reports(p_token)` za prijavo napake.
+- `add_suggestion(p_name, p_topic, p_details, p_links[], p_token)` in `my_suggestions(p_token)` za predlog teme.
+- `add_suggestion_file(p_token, p_suggestion, p_name, p_mime, p_b64)` za prilogo:
+  - največ 5 prilog, vsaka do 4,5 MB, skupno do 150 MB;
+  - dovoljeni so JPEG, PNG, WEBP in PDF (preveri se glava PDF);
+  - priloge je mogoče dodajati le 30 minut po oddaji predloga.
+- `add_push_sub(p_endpoint, p_p256dh, p_auth)` in `remove_push_sub(p_endpoint)` za naročnino na obvestila. Odjava naročnine ne izbriše, ampak nastavi `off_at`.
+
+## RPC funkcije za skrbnika (prvi argument je `p_key`, preverja ga `app.is_admin`)
+- `admin_check`
+- `admin_suggestions`: vključuje seznam prilog in ob klicu izbriše porabljene priloge.
+- `admin_set_suggestion(p_id, p_status, p_note)`
+- `admin_file(p_id)` vrne prilogo v base64.
+- `admin_set_file_text(p_id, p_text)` shrani izluščeno besedilo priloge.
+- `admin_reports` in `admin_set_report(p_id, p_status, p_note)`
+- `admin_hide_comment(p_id)`
+- `admin_push_sub(p_endpoint)` označi skrbnikovo napravo za obvestila o predlogih.
+
+## Funkcije samo za `service_role` (kličejo jih edge funkcije)
+- `push_daily_claim(p_force)`:
+  - vrne besedilo dnevnega obvestila in seznam naročnin;
+  - deluje le ob 13. uri po slovenskem času (ali ko je `app.config.dnevno_zdaj` enak današnjemu datumu) in le enkrat na dan, kar beleži `push_log`;
+  - upošteva objave, vidne bralcem, iz zadnjih 24 ur.
+- `push_suggestion_claim(p_id)` pripravi obvestilo o predlogu samo za `is_admin`.
+- `push_claim(p_post)` je stara funkcija za obvestilo ob posamezni objavi, trenutno se ne uporablja.
+- `push_gone(p_endpoints[])` označi neveljavne naročnine (404/410).
+
+## Sprožilci in časovnik
+- `posts` → `purge_files_posts` (`app.purge_trigger`) izbriše porabljene priloge predlogov.
+- `posts` → `push_on_visible` le zabeleži objavo v `push_log`. Obvestila ob posamezni objavi so izklopljena.
+- `suggestions` → `purge_files_sugg` (ob UPDATE) za brisanje prilog.
+- `suggestions` → `push_on_suggestion` (ob INSERT) prek `net.http_post` pokliče edge funkcijo `push-predlog`.
+- pg_cron `dnevno-obvestilo` z urnikom `0 11,12 * * *` (UTC) pokliče `push-dnevno`. Funkcija sama preveri, ali je ura 13 po slovenskem času, zato deluje v zimskem in poletnem času.
+
+## Edge funkcije (vse z `verify_jwt = false`, varnost je v SQL funkcijah)
+- `push-dnevno`: dnevno obvestilo.
+- `push-predlog`: obvestilo skrbniku o novem predlogu.
+- `push-objava`: obvestilo za posamezno objavo, trenutno se ne kliče.
+- `push-test`: testni ostanek, vedno vrne 410.
+
+Funkcije uporabljajo `npm:web-push@3.6.7` in `SUPABASE_SERVICE_ROLE_KEY` iz okolja. VAPID ključa preberejo iz `app.config` prek `*_claim` funkcij. Javni VAPID ključ je tudi v `index.html` (konstanta `VAPID`). Če ga zamenjaš, se morajo vsi uporabniki znova naročiti.
+
+## Razširitve
+`pgcrypto`, `pg_net`, `pg_cron`.
