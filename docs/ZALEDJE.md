@@ -42,6 +42,7 @@ Dostop iz aplikacije poteka samo s *publishable* ključem (vloga `anon`). Vse pi
 - `admin_push_sub(p_endpoint)` označi skrbnikovo napravo za obvestila o predlogih.
 
 ## Funkcije samo za `service_role` (kličejo jih edge funkcije)
+Pravica `execute` je odvzeta vlogam `public`, `anon` in `authenticated` (migracija `revoke_push_functions_from_public`, 30. 11. 2026). Te funkcije vračajo zasebni VAPID ključ, zato jih ne smeš znova odpreti za javnost.
 - `push_daily_claim(p_force)`:
   - vrne besedilo dnevnega obvestila in seznam naročnin;
   - deluje le ob 13. uri po slovenskem času (ali ko je `app.config.dnevno_zdaj` enak današnjemu datumu) in le enkrat na dan, kar beleži `push_log`;
