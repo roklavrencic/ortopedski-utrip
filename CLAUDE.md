@@ -75,7 +75,7 @@ Tri načrtovana opravila na lastnikovem računu (Claude Code, vidna z orodji `li
 | Učne teme (3 teme) | 10:52 in 14:52 | `opravila/ucne-teme.md` | `trig_0123WvVfpjQJith35vryPjda` |
 | Preverjanje objav (recheck, prijave) | 6:12, 11:12 in 15:12 | `opravila/preverjanje-objav.md` | `trig_01F8RJ4oza43xVQ21fJ6XcVG` |
 - Navodila spremeniš tako, da najprej popraviš datoteko v `opravila/`, nato celotno besedilo pošlješ z `update_trigger` (polje `prompt`). Datoteka in opravilo morata ostati enaka.
-- Opravil ne briši in ne ustvarjaj na novo: ta seja jim ne more dodeliti priključkov (Supabase, PubMed, Parallel_Search), zato bi novo opravilo ostalo brez njih. Priključke ureja lastnik na claude.ai.
+- Opravil ne briši in ne ustvarjaj na novo: ta seja jim ne more dodeliti priključkov (Supabase, PubMed, Parallel_Search), zato bi novo opravilo ostalo brez njih. Priključke ureja lastnik na claude.ai. Strava je priključena skupno za vsa lastnikova opravila in je ni mogoče izključiti samo pri teh treh; opravila je ne uporabljajo, zato jo pusti.
 - Opravila pišejo samo v Supabase. Artefakta na claude.ai ne uporabljamo več (lastnikova odločitev 7. 12. 2026).
 - Zanimanje bralcev: opravila iz tabele `signals` (zadnjih 14 dni, všeček 1 točka, shranitev 2) določijo priljubljeni področji po PRVI oznaki objave in jima namenijo del objav. Zato mora biti prva oznaka vedno oznaka področja.
 
