@@ -7,7 +7,7 @@ Ortopedski utrip je izobraževalni ortopedski »feed« v slovenščini za specia
 - Lastnik in skrbnik je specializant ortopedije, ni programer. Z njim se pogovarjaj **v slovenščini**, preprosto in brez žargona. O sebi govori v **moški slovnični obliki** (»naredil sem«).
 - Aplikacija je statična spletna stran na GitHub Pages: https://roklavrencic.github.io/ortopedski-utrip/
 - Podatki so v Supabase (projekt `ipxuyqyjhkapbfhayrja`, https://ipxuyqyjhkapbfhayrja.supabase.co).
-- Objave piše in preverja umetna inteligenca s tremi samodejnimi opravili, ki tečejo na claude.ai, ne v tem repozitoriju (spodaj).
+- Objave piše in preverja umetna inteligenca s tremi samodejnimi opravili (načrtovana opravila na lastnikovem računu). Njihova navodila so v mapi `opravila/` in jih urejaš iz te seje (spodaj).
 
 ## Datoteke v repozitoriju
 | Datoteka | Namen |
@@ -17,12 +17,13 @@ Ortopedski utrip je izobraževalni ortopedski »feed« v slovenščini za specia
 | `manifest.webmanifest`, `icon-*.png` | Namestitev aplikacije na telefon. |
 | `docs/ZALEDJE.md` | Opis baze Supabase, RPC funkcij, obvestil in pravil dostopa. |
 | `supabase/functions/*/index.ts` | Izvorna koda edge funkcij za obvestila (referenca, nameščene so na Supabase). |
+| `opravila/*.md` | Navodila treh samodejnih opravil. Ta datoteka je izvirnik; po spremembi jo prenesi v opravilo (glej »Samodejna opravila«). |
 
 ## Zlata pravila (ne krši jih)
 1. **Brez skrivnosti v repozitoriju.** Repozitorij je javen. Nikoli ne zapiši skrbniškega ključa, zasebnega VAPID ključa, `service_role` ključa ali gesel. V kodi je dovoljen samo *publishable* ključ Supabase (`sb_publishable_…`), ki je že v `index.html`, in javni VAPID ključ.
 2. **Brez podatkov bolnikov.** Nobenih imen, slik, izvidov ali rentgenogramov, po katerih bi lahko prepoznali bolnika.
 3. **Objave so vidne kolegom šele po preverjanju.** To zagotavlja RLS politika na tabeli `posts` (`data.check.recheck` mora obstajati). Ne obidi je.
-4. **Ne spreminjaj oblike podatkov objav** (`posts.data`), ne da bi to uskladil z opravili na claude.ai. Aplikacija mora razumeti obstoječe objave. Glej »Oblika objave«.
+4. **Ne spreminjaj oblike podatkov objav** (`posts.data`), ne da bi to uskladil z navodili opravil v mapi `opravila/`. Aplikacija mora razumeti obstoječe objave. Glej »Oblika objave«.
 5. **Ob vsaki spremembi `sw.js` povečaj `CACHE`** (npr. `ou-v4` → `ou-v5`), sicer telefoni obdržijo staro različico.
 6. Ne dodajaj knjižnic, ogrodij ali build korakov. Aplikacija ostane ena samostojna `index.html`.
 7. Ne objavljaj slik iz knjig in slik z Orthobullets.
@@ -57,7 +58,7 @@ Pomembna polja v `data`:
 - Funkcija `cleanPost()` v `index.html` je merodajna za to, kaj aplikacija sprejme.
 
 ## Tematsko obdobje
-`public.settings` ima ključ `focus` z vrednostjo `{area, label, from, to, note}`. Aplikacija ga prikaže kot pas na vrhu in ponudi filter po oznaki `area`. December 2026: »Mesec športnih poškodb« (`športne poškodbe`).
+`public.settings` ima ključ `focus` z vrednostjo `{area, label, from, to, note}`. Aplikacija ga prikaže kot pas na vrhu in ponudi filter po oznaki `area`. Nastavlja ga samo lastnik (opravila ga le berejo). December 2026 je po lastnikovi odločitvi brez tematskega obdobja.
 
 ## Obvestila (kratko, podrobno v docs/ZALEDJE.md)
 - Uporabnik obvestila vklopi z zvončkom ali s pasico. Naročnina se shrani prek RPC `add_push_sub`.
@@ -66,9 +67,20 @@ Pomembna polja v `data`:
 - Obvestila ob vsaki posamezni objavi so namenoma **izklopljena** (lastnik jih je imel za preveč moteča).
 - `sw.js` obdela dogodka `push` in `notificationclick`. Povezava `#<id-objave>` odpre objavo, `?pregled=1` odpre skrbniški zavihek Pregled.
 
+## Samodejna opravila
+Tri načrtovana opravila na lastnikovem računu (Claude Code, vidna z orodji `list_triggers`, `get_trigger`, `update_trigger`):
+| Opravilo | Ura (Ljubljana) | Navodila | ID |
+|---|---|---|---|
+| Jutranje raziskave (2 članka) | 5:52 | `opravila/jutranje-raziskave.md` | `trig_01XEDWcTN6Bd1BVAeygSENsg` |
+| Učne teme (3 teme) | 10:52 in 14:52 | `opravila/ucne-teme.md` | `trig_0123WvVfpjQJith35vryPjda` |
+| Preverjanje objav (recheck, prijave) | 6:12, 11:12 in 15:12 | `opravila/preverjanje-objav.md` | `trig_01F8RJ4oza43xVQ21fJ6XcVG` |
+- Navodila spremeniš tako, da najprej popraviš datoteko v `opravila/`, nato celotno besedilo pošlješ z `update_trigger` (polje `prompt`). Datoteka in opravilo morata ostati enaka.
+- Opravil ne briši in ne ustvarjaj na novo: ta seja jim ne more dodeliti priključkov (Supabase, PubMed, Parallel_Search), zato bi novo opravilo ostalo brez njih. Priključke ureja lastnik na claude.ai.
+- Opravila pišejo samo v Supabase. Artefakta na claude.ai ne uporabljamo več (lastnikova odločitev 7. 12. 2026).
+- Zanimanje bralcev: opravila iz tabele `signals` (zadnjih 14 dni, všeček 1 točka, shranitev 2) določijo priljubljeni področji po PRVI oznaki objave in jima namenijo del objav. Zato mora biti prva oznaka vedno oznaka področja.
+
 ## Česa ta repozitorij ne vsebuje
-- **Različica na claude.ai** (artefakt »Ortopedski utrip«, https://claude.ai/artifact/E8iHkyJXB3YS2u2HmFTqE9) je ločena skrbniška različica s klepetom »Ortoped« in nalaganjem gradiva. Ureja se samo na claude.ai.
-- **Samodejna opravila** (načrtovana opravila na claude.ai): »Jutranje raziskave« (5:52), »Učne teme« (10:52 in 14:52) in »Preverjanje objav« (6:12, 11:12 in 15:12). Pišejo in preverjajo objave v Supabase. Njihova navodila se urejajo na claude.ai, ne tukaj.
+- **Artefakt na claude.ai** (https://claude.ai/artifact/E8iHkyJXB3YS2u2HmFTqE9) je stara skrbniška različica. Ne uporablja se več in je opravila ne posodabljajo.
 - Skrbniški ključ: lastnik ga vpiše v aplikacijo z ikono ključavnice. V bazi je shranjena samo zgoščena vrednost.
 
 ## Zgodovina pomembnih odločitev
@@ -77,3 +89,4 @@ Pomembna polja v `data`:
 - Priloge k predlogom (PDF/slike) se po porabi samodejno izbrišejo. Besedilo iz njih se izlušči v skrbnikovem brskalniku ob odobritvi (pdf.js in tesseract.js iz CDN).
 - Gumb »Namesti aplikacijo«: obvestila naj prihajajo pod imenom aplikacije, ne Chroma.
 - Pri vsaki posodobitvi lastniku izrecno povej, katere datoteke so se spremenile.
+- Razdelek »Zate« v aplikaciji (od 7. 12. 2026) predlaga do 3 objave zadnjih 21 dni, podobne objavam, ki jih je bralec na tej napravi všečkal ali shranil (po oznakah). Deluje samo v brskalniku, brez sprememb baze.

@@ -339,7 +339,16 @@ article{margin-bottom:16px}
 .areab.on .areac{box-shadow:0 0 0 2px var(--card),0 0 0 4.5px #E58A45}
 .areab.on .areal{color:var(--ink)}
 .areab:focus-visible{outline:none}.areab:focus-visible .areac{box-shadow:0 0 0 2px var(--card),0 0 0 4.5px var(--accent)}
-@media (max-width:659px){.today,.fband{margin-left:12px;margin-right:12px}}
+.fy{max-width:640px;margin:0 auto 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px 4px}
+.fyk{display:block;font:800 .7rem Manrope,"Instrument Sans",system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.fym{display:block;font-size:.8rem;color:var(--muted);margin:2px 0 4px}
+.fyi{display:flex;gap:12px;align-items:center;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
+.fyc{width:46px;height:46px;border-radius:10px;overflow:hidden;flex:none;background:linear-gradient(135deg,#A3C6E6,#86B0D8)}
+.fyc svg{width:100%;height:100%;display:block}
+.fyt{min-width:0;display:flex;flex-direction:column;gap:2px}
+.fyt b{font:600 1rem "Newsreader",Georgia,serif;line-height:1.25}
+.fyt span{font-size:.75rem;color:var(--muted)}
+@media (max-width:659px){.today,.fband,.fy{margin-left:12px;margin-right:12px}}
 @keyframes ouIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 @keyframes ouPop{0%{transform:scale(1)}40%{transform:scale(1.28)}100%{transform:scale(1)}}
 .more{animation:ouIn .25s ease}
@@ -691,6 +700,21 @@ function todayHtml(all){
   return `<div class="today"><div><span class="tdk">Danes v utripu</span><b>${pl(td.length,["nova objava","novi objavi","nove objave","novih objav"])}</b></div><div class="tdc">${chips.map(c=>`<span>${c}</span>`).join("")}</div></div>`;
 }
 
+/* ---- Zate: objave, podobne všečkanim in shranjenim na tej napravi ---- */
+function forYouHtml(all){
+  const seeds=all.filter(p=>liked.has(p.id)||saved.has(p.id));
+  if(seeds.length<2)return "";
+  const w={};
+  for(const p of seeds){const k=saved.has(p.id)?2:1;p.tags.forEach((t,i)=>{t=String(t).toLowerCase();w[t]=(w[t]||0)+k*(i?1.5:1)})}
+  const since=Date.now()-21*864e5;
+  const top=all.filter(p=>!liked.has(p.id)&&!saved.has(p.id)&&p.sortKey>=since)
+    .map(p=>({p,s:p.tags.reduce((a,t)=>a+Math.min(w[String(t).toLowerCase()]||0,6),0)}))
+    .filter(x=>x.s>=2).sort((a,b)=>b.s-a.s||b.p.sortKey-a.p.sortKey).slice(0,3);
+  if(!top.length)return "";
+  return `<div class="fy"><span class="fyk">Zate</span><span class="fym">Podobno tvojim všečkom in shranjenim objavam</span>`+
+    top.map(({p},i)=>`<button class="fyi" data-fy="${esc(p.id)}"><span class="fyc">${thumbSvg(areaOf(p)[0],"fy"+i)}</span><span class="fyt"><b>${esc(p.title)}</b><span>${esc(areaOf(p)[1])} · ${esc(KINDS[p.kind].label)}</span></span></button>`).join("")+`</div>`;
+}
+
 async function load(){
   try{
     const [rows,sets,st]=await Promise.all([
@@ -779,7 +803,7 @@ function render(){
   if(areaSel)list=list.filter(p=>areaOf(p)[0]===areaSel);
   if(qq)list=list.filter(p=>[p.title,p.summary,p.hook,p.text,p.source,p.why,p.tags.join(" ")].join(" ").toLowerCase().includes(qq));
   const empty=view==="saved"&&!saved.size?"Shranjenih objav še ni. Tapni Shrani pod objavo, ki jo želiš prebrati kasneje.":qq?"Za to iskanje ni zadetkov.":"Ni objav s tem filtrom.";
-  feed.innerHTML=(view==="feed"&&!qq?todayHtml(posts)+focusBandHtml(focusActive(),posts):"")+areaRowHtml(posts.filter(p=>view!=="saved"||saved.has(p.id)),areaSel)+(list.length?list.map(card).join(""):`<div class="empty">${empty}</div>`);
+  feed.innerHTML=(view==="feed"&&!qq?todayHtml(posts)+focusBandHtml(focusActive(),posts)+(!tag&&!areaSel&&kind==="all"?forYouHtml(posts):""):"")+areaRowHtml(posts.filter(p=>view!=="saved"||saved.has(p.id)),areaSel)+(list.length?list.map(card).join(""):`<div class="empty">${empty}</div>`);
 }
 
 /* ---- komentarji ---- */
@@ -1021,6 +1045,7 @@ document.addEventListener("click",async e=>{
   if(d.report){openReport(d.report);return}
   if(t.id==="rpsend"){sendReport();return}
   if(d.adm){setSugg(d.adm,d.st);return}
+  if(d.fy){const id=d.fy;view="feed";kind="all";tag=null;q="";$("#q").value="";areaSel=null;openMore.add(id);render();const a=document.getElementById(id);if(a){a.scrollIntoView({behavior:"smooth",block:"start"});a.classList.add("flash");setTimeout(()=>a.classList.remove("flash"),2500)}return}
   if(d.goto){view="feed";kind="all";tag=null;q="";$("#q").value="";render();const a=document.getElementById(d.goto);if(a)a.scrollIntoView({block:"start"});return}
   if(d.reload){loaded=false;loadErr=false;render();load();return}
 });
