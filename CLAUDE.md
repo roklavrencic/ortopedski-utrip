@@ -77,7 +77,7 @@ Tri načrtovana opravila na lastnikovem računu (Claude Code, vidna z orodji `li
 - Navodila spremeniš tako, da najprej popraviš datoteko v `opravila/`, nato celotno besedilo pošlješ z `update_trigger` (polje `prompt`). Datoteka in opravilo morata ostati enaka.
 - Opravil ne briši in ne ustvarjaj na novo: ta seja jim ne more dodeliti priključkov (Supabase, PubMed, Parallel_Search), zato bi novo opravilo ostalo brez njih. Priključke ureja lastnik na claude.ai. Strava je priključena skupno za vsa lastnikova opravila in je ni mogoče izključiti samo pri teh treh; opravila je ne uporabljajo, zato jo pusti.
 - Opravila pišejo samo v Supabase. Artefakta na claude.ai ne uporabljamo več (lastnikova odločitev 7. 12. 2026).
-- Zanimanje bralcev: opravila iz tabele `signals` (zadnjih 14 dni, všeček 1 točka, shranitev 2) določijo priljubljeni področji po PRVI oznaki objave in jima namenijo del objav. Zato mora biti prva oznaka vedno oznaka področja.
+- Zanimanje bralcev (všečki vseh bralcev, zadnjih 14 dni, všeček 1 točka, shranitev 2) se določa po **vsebini** všečkanih objav (naslov, povzetek, podrobnejše oznake), **ne po področju**. Primer lastnika: všeček objave o blokadah pri artroplastiki pomeni več objav o blokadah, ne o artroplastiki. Zato ima vsaka objava poleg oznake področja (prva) še 1–3 podrobnejše oznake vsebine.
 
 ## Česa ta repozitorij ne vsebuje
 - **Artefakt na claude.ai** (https://claude.ai/artifact/E8iHkyJXB3YS2u2HmFTqE9) je stara skrbniška različica. Ne uporablja se več in je opravila ne posodabljajo.
@@ -89,4 +89,4 @@ Tri načrtovana opravila na lastnikovem računu (Claude Code, vidna z orodji `li
 - Priloge k predlogom (PDF/slike) se po porabi samodejno izbrišejo. Besedilo iz njih se izlušči v skrbnikovem brskalniku ob odobritvi (pdf.js in tesseract.js iz CDN).
 - Gumb »Namesti aplikacijo«: obvestila naj prihajajo pod imenom aplikacije, ne Chroma.
 - Pri vsaki posodobitvi lastniku izrecno povej, katere datoteke so se spremenile.
-- Razdelek »Zate« v aplikaciji (od 7. 12. 2026) predlaga do 3 objave zadnjih 21 dni, podobne objavam, ki jih je bralec na tej napravi všečkal ali shranil (po oznakah). Deluje samo v brskalniku, brez sprememb baze.
+- Razdelek »Zate« v aplikaciji (od 7. 12. 2026) predlaga do 3 objave zadnjih 21 dni, podobne objavam, ki jih je bralec na tej napravi všečkal ali shranil. Upošteva samo podrobnejše oznake, oznake področij (`FY_SKIP`) prezre. Deluje samo v brskalniku, brez sprememb baze.
