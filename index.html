@@ -701,15 +701,18 @@ function todayHtml(all){
 }
 
 /* ---- Zate: objave, podobne všečkanim in shranjenim na tej napravi ---- */
+const FY_SKIP=new Set(["koleno","kolk","rama","hrbtenica","roka","stopalo","travma","otroška ortopedija","tumorji","okužbe","artroplastika","komolec","osnovne znanosti","smernice"]);
 function forYouHtml(all){
   const seeds=all.filter(p=>liked.has(p.id)||saved.has(p.id));
   if(seeds.length<2)return "";
+  // šteje vsebina (podrobnejše oznake), ne področje: všeček objave o blokadah pri artroplastiki pomeni »blokade«
   const w={};
-  for(const p of seeds){const k=saved.has(p.id)?2:1;p.tags.forEach((t,i)=>{t=String(t).toLowerCase();w[t]=(w[t]||0)+k*(i?1.5:1)})}
+  for(const p of seeds){const k=saved.has(p.id)?2:1;p.tags.forEach(t=>{t=String(t).toLowerCase();if(!FY_SKIP.has(t))w[t]=(w[t]||0)+k})}
   const since=Date.now()-21*864e5;
   const top=all.filter(p=>!liked.has(p.id)&&!saved.has(p.id)&&p.sortKey>=since)
     .map(p=>({p,s:p.tags.reduce((a,t)=>a+Math.min(w[String(t).toLowerCase()]||0,6),0)}))
-    .filter(x=>x.s>=2).sort((a,b)=>b.s-a.s||b.p.sortKey-a.p.sortKey).slice(0,3);
+    .filter(x=>x.s>=1).sort((a,b)=>b.s-a.s||b.p.sortKey-a.p.sortKey);
+  const best=top.length?top[0].s:0;top.splice(0,top.length,...top.filter(x=>x.s>=best*0.6).slice(0,3));
   if(!top.length)return "";
   return `<div class="fy"><span class="fyk">Zate</span><span class="fym">Podobno tvojim všečkom in shranjenim objavam</span>`+
     top.map(({p},i)=>`<button class="fyi" data-fy="${esc(p.id)}"><span class="fyc">${thumbSvg(areaOf(p)[0],"fy"+i)}</span><span class="fyt"><b>${esc(p.title)}</b><span>${esc(areaOf(p)[1])} · ${esc(KINDS[p.kind].label)}</span></span></button>`).join("")+`</div>`;
