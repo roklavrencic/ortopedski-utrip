@@ -39,11 +39,11 @@ PODROČJA: vsaka objava ima med "tags" vsaj eno od oznak koleno, kolk, rama, hrb
 2b. ZANIMANJE BRALCEV (obvezno upoštevaj)
 - Zanimanje določa VSEBINA všečkanih in shranjenih objav, NE njihovo področje. Za vsako objavo iz poizvedbe 8.4 iz naslova, povzetka in podrobnejših oznak določi ožjo klinično vsebino (npr. »periferne živčne blokade«, »tromboprofilaksa«, »rekonstrukcija ACL«, »zdravljenje osteoporoze po zlomu«). Oznak področij (koleno, kolk, rama, hrbtenica, roka, stopalo, travma, otroška ortopedija, tumorji, okužbe, artroplastika, komolec, osnovne znanosti) pri tem NE upoštevaj kot zanimanje.
 - Primer: objava ima področje artroplastika, govori pa o blokadah perifernih živcev. Všeček te objave pomeni zanimanje za blokade (tudi pri drugih posegih, npr. pri zlomu kolka ali operaciji rame), NE za artroplastiko. Zaradi takega všečka ne objavljaj več objav o artroplastiki.
-- Enake ali zelo podobne vsebine združi in jim seštej točke (všeček = 1 točka, shranitev = 2 točki). PRILJUBLJENI VSEBINI sta prvi dve vsebini z najmanj 2 točkama.
+- Enake ali zelo podobne vsebine združi in jim seštej točke (všeček = 1 točka, shranitev = 2 točki). PRILJUBLJENI VSEBINI sta prvi dve vsebini z najmanj 1 točko (dovolj je en sam všeček). Pri enakem številu točk imata prednost vsebini z najnovejšim všečkom ali shranitvijo.
 - Če obstaja vsaj ena priljubljena vsebina: vsaj 1 in največ 2 od 3 učnih tem tega zagona naj obravnavata priljubljeni vsebini, s katerega koli področja. Izjema: aktivno tematsko obdobje, kjer velja točka 2a.
 - Te teme naj nadgradijo všečkane ali shranjene objave: sosednja podtema, naslednji korak pri odločanju, zaplet ali uporaba iste vsebine pri drugem posegu ali področju, nikoli ponovitev že objavljene teme. Id objave, ki jo tema nadgrajuje, zapiši v "related".
 - Ostala mesta izberi za ravnovesje področij, da feed ne postane enoličen.
-- Če nobena vsebina nima 2 točk, izberi po izpitni pomembnosti in ravnovesju področij.
+- Če v zadnjih 14 dneh ni nobenega všečka ali shranitve, izberi po izpitni pomembnosti in ravnovesju področij.
 
 3. OBLIKA OBJAV: KRATKO IN JASNO (velja za vse nove objave)
 - Vsaka nova objava ima polje "fmt": 2 (aplikacija po njem prikaže »Na kratko« na kartici).
