@@ -266,6 +266,24 @@ footer .lnk{font-size:.8rem}
 .admbtn svg{width:19px;height:19px}
 .admbtn.on{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
 .bellbtn{right:60px}
+.userbtn{overflow:hidden;padding:0}
+#admopen{display:none}
+.uadm{display:block;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:.85rem}
+.uadm button{background:none;border:0;color:var(--muted);font:600 .85rem "Instrument Sans",sans-serif;padding:6px 0;cursor:pointer;text-decoration:underline}
+.userbtn img{width:100%;height:100%;object-fit:cover}
+.userbtn .ini{font:700 .9rem "Instrument Sans",sans-serif}
+.tab[hidden]{display:none}
+.ucard{margin:0 16px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 16px}
+.ucard h2{margin:0 0 6px;font-size:1.15rem}
+.ucard p{margin:6px 0;color:var(--muted);line-height:1.5}
+.uhead{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.uav{width:48px;height:48px;border-radius:50%;flex:none;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;overflow:hidden}
+.uav img{width:100%;height:100%;object-fit:cover}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;border-radius:10px;border:1px solid var(--line);background:#fff;color:#1f1f1f;font:600 1rem "Instrument Sans",sans-serif;cursor:pointer}
+.gbtn svg{width:20px;height:20px}
+.gbtn:disabled{opacity:.6}
+.uprivacy{font-size:.85rem;color:var(--muted);line-height:1.45}
+.udanger{background:none;border:0;color:#C0392B;font:600 .9rem "Instrument Sans",sans-serif;padding:8px 0;cursor:pointer;text-decoration:underline}
 .bellbtn[hidden]{display:none}
 .pushbar{margin:0 16px 12px;background:var(--accent-soft);border:1px solid var(--accent);border-radius:10px;padding:12px 14px;font-size:.92rem;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 .pushbar[hidden]{display:none}
@@ -415,11 +433,13 @@ article{box-shadow:0 1px 2px rgba(15,30,45,.06),0 8px 22px rgba(15,30,45,.07)}
       <span class="updated" id="updated"></span>
     </div>
     <button class="admbtn bellbtn" id="bell" hidden aria-label="Obvestila o novih objavah" title="Obvestila o novih objavah"></button>
+    <button class="admbtn userbtn" id="useropen" aria-label="Prijava z Googlom" title="Prijava z Googlom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
     <button class="admbtn" id="admopen" aria-label="Prijava skrbnika" title="Prijava skrbnika"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" aria-selected="true" data-view="feed">Novo</button>
       <button class="tab" role="tab" aria-selected="false" data-view="saved">Shranjeno</button>
       <button class="tab" role="tab" aria-selected="false" data-view="mine">Moje teme</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="portal" id="portaltab" hidden title="Interaktivni portal">Portal</button>
       <button class="tab" role="tab" aria-selected="false" data-view="review" id="reviewtab" hidden>Pregled</button>
     </div>
   </div>
@@ -435,7 +455,7 @@ article{box-shadow:0 1px 2px rgba(15,30,45,.06),0 8px 22px rgba(15,30,45,.07)}
 </main>
 <footer>
   <p>Vse objave, povzetke in preverjanja v Ortopedskem utripu samodejno pripravlja umetna inteligenca (Claude, Anthropic). Lahko vsebujejo napake. Vir vsake objave je naveden pod gumbom Vir ali Viri.</p>
-  <p>Komentarji in predlogi tem se shranjujejo v podatkovni bazi v EU skupaj z imenom, ki ga vpišeš. Račun ni potreben; svoj komentar lahko izbrišeš z iste naprave.</p>
+  <p>Komentarji in predlogi tem se shranjujejo v podatkovni bazi v EU skupaj z imenom, ki ga vpišeš. Račun ni potreben; svoj komentar lahko izbrišeš z iste naprave. Prijava z Google računom je neobvezna in odpre zavihek Portal.</p>
 </footer>
 <a class="askbtn" id="ortolink" href="https://claude.ai/artifact/E8iHkyJXB3YS2u2HmFTqE9" target="_blank" rel="noopener" title="Odpre različico na claude.ai, kjer je na voljo klepet (samo za skrbnika)">Klepet z Ortopedkom</a>
 <button class="fab" id="addbtn" aria-label="Predlagaj temo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -497,6 +517,12 @@ article{box-shadow:0 1px 2px rgba(15,30,45,.06),0 8px 22px rgba(15,30,45,.07)}
     </div>
   </div>
 </div>
+<div class="sheet" id="usheet" role="dialog" aria-modal="true" aria-labelledby="utitle">
+  <div class="panel short">
+    <div class="phead"><div><p class="ptitle" id="utitle">Prijava</p><div class="psub" id="usub">Neobvezno: odpre zavihek Interaktivni portal</div></div><button class="x" data-close="1" aria-label="Zapri">×</button></div>
+    <div class="form" id="uform"></div>
+  </div>
+</div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 "use strict";
@@ -556,6 +582,106 @@ function errText(e){
 /* ---- identiteta naprave (brez računa) ---- */
 function token(){let t=ls.get("ou-zeton",null);if(typeof t!=="string"||t.length<40){const a=new Uint8Array(24);crypto.getRandomValues(a);t=[...a].map(b=>b.toString(16).padStart(2,"0")).join("");ls.set("ou-zeton",t)}return t}
 const TOKEN=token();
+
+/* ---- prijava z Google računom (Supabase Auth, neobvezno) ---- */
+const AUTH=SB_URL+"/auth/v1";
+let session=ls.get("ou-seja",null), user=session&&session.user||null;
+function authReturnUrl(){return location.origin+location.pathname.replace(/index\.html$/,"")}
+function saveSession(s){session=s;user=s&&s.user||null;s?ls.set("ou-seja",s):ls.del("ou-seja")}
+async function authFetch(path,opt={}){
+  const r=await fetch(AUTH+path,{...opt,headers:{apikey:SB_KEY,"Content-Type":"application/json",...(opt.headers||{})}});
+  const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){}
+  if(!r.ok){const err=new Error((j&&(j.msg||j.error_description||j.message))||("Napaka "+r.status));err.status=r.status;throw err}
+  return j;
+}
+function fromTokens(o){
+  const exp=+o.expires_at||(Math.floor(Date.now()/1000)+(+o.expires_in||3600));
+  return {access_token:o.access_token,refresh_token:o.refresh_token,expires_at:exp,user:o.user||null};
+}
+/* po vrnitvi z Googla so žetoni v delu naslova za # */
+let authErr="";
+(function readAuthReturn(){
+  const h=location.hash.slice(1);
+  if(!/(^|&)(access_token|error)=/.test(h))return;
+  const p=new URLSearchParams(h);
+  if(p.get("access_token")&&p.get("refresh_token"))saveSession(fromTokens({access_token:p.get("access_token"),refresh_token:p.get("refresh_token"),expires_at:p.get("expires_at"),expires_in:p.get("expires_in")}));
+  else if(p.get("error"))authErr=p.get("error_description")||p.get("error");
+  try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
+})();
+async function authRefresh(){
+  if(!session||!session.refresh_token)return false;
+  try{const j=await authFetch("/token?grant_type=refresh_token",{method:"POST",body:JSON.stringify({refresh_token:session.refresh_token})});saveSession(fromTokens(j));return true}
+  catch(e){if(e.status>=400&&e.status<500)saveSession(null);return false}
+}
+async function authToken(){
+  if(!session)return null;
+  if(!session.expires_at||session.expires_at-60<Date.now()/1000)await authRefresh();
+  return session&&session.access_token;
+}
+async function authInit(){
+  if(!session){if(authErr){toast("Prijava ni uspela. Poskusi znova.");authErr=""}return}
+  const at=await authToken();if(!at){render();return}
+  try{const u=await authFetch("/user",{headers:{Authorization:"Bearer "+at}});const was=!user;saveSession({...session,user:u});if(was){view="portal";window.scrollTo(0,0);toast("Prijavljen si kot "+userName()+".")}}
+  catch(e){if(e.status===401||e.status===403)saveSession(null)}
+  render();
+}
+async function authLogin(){
+  const b=$("#ugo");if(b)b.disabled=true;
+  try{
+    const s=await authFetch("/settings");
+    if(!s||!s.external||!s.external.google){toast("Prijava z Googlom še ni vklopljena. Skrbnik jo bo kmalu uredil.");if(b)b.disabled=false;return}
+    location.href=AUTH+"/authorize?provider=google&redirect_to="+encodeURIComponent(authReturnUrl());
+  }catch(e){toast(errText(e));if(b)b.disabled=false}
+}
+async function authLogout(){
+  const at=session&&session.access_token;saveSession(null);
+  if(at)fetch(AUTH+"/logout",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+at}}).catch(()=>{});
+  if(view==="portal")view="feed";closeSheets();render();toast("Odjavljen si.");
+}
+async function authDelete(){
+  if(!confirm("Res želiš izbrisati račun? Izbrišejo se tvoje ime, e-naslov in podatki portala. Tega ni mogoče razveljaviti."))return;
+  try{const at=await authToken();if(!at)throw new Error("seja");
+    const r=await fetch(SB_URL+"/rest/v1/rpc/delete_my_account",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+at,"Content-Type":"application/json"},body:"{}"});
+    if(!r.ok)throw new Error("Napaka "+r.status);
+    saveSession(null);if(view==="portal")view="feed";closeSheets();render();toast("Račun je izbrisan.");
+  }catch(e){toast("Računa ni bilo mogoče izbrisati. Poskusi znova.")}
+}
+function userMeta(){return user&&user.user_metadata||{}}
+function userName(){const m=userMeta();return String(m.full_name||m.name||(user&&user.email)||"uporabnik").slice(0,80)}
+function userFirst(){return userName().split(" ")[0]}
+function userPic(){const u=userMeta().avatar_url||userMeta().picture||"";return /^https:\/\/[a-z0-9.-]+\.googleusercontent\.com\//i.test(u)?u:""}
+function avatarHtml(){const p=userPic();return p?`<img src="${esc(p)}" alt="" referrerpolicy="no-referrer">`:`<span class="ini">${esc(initials(userName()))}</span>`}
+const GLOGO='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+const PRIVACY='Ob prijavi se v podatkovni bazi v EU shranijo tvoje ime, e-naslov in slika profila iz Google računa. Uporabljajo se samo za prijavo in tvoj portal; drugi uporabniki jih ne vidijo. Račun lahko kadar koli izbrišeš.';
+function userUI(){
+  const b=$("#useropen");
+  if(user){b.innerHTML=avatarHtml();b.classList.add("on");b.setAttribute("aria-label","Moj račun: "+userName())}
+  else{b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';b.classList.remove("on");b.setAttribute("aria-label","Prijava z Googlom")}
+  b.title=b.getAttribute("aria-label");
+  $("#portaltab").hidden=!user;
+}
+function openUserSheet(){
+  const f=$("#uform");
+  if(user){
+    $("#utitle").textContent="Moj račun";$("#usub").textContent="Prijavljen z Google računom";
+    f.innerHTML=`<div class="uhead"><div class="uav">${avatarHtml()}</div><div><b>${esc(userName())}</b><div class="psub">${esc(user.email||"")}</div></div></div>
+      <div class="row"><button class="go" id="uportal">Odpri portal</button><button class="btn2" id="uout">Odjava</button></div>
+      <p class="uprivacy">${PRIVACY}</p><button class="udanger" id="udel">Izbriši račun</button>${admLinkHtml()}`;
+  }else{
+    $("#utitle").textContent="Prijava";$("#usub").textContent="Neobvezno: odpre zavihek Interaktivni portal";
+    f.innerHTML=`<p class="om">Aplikacija deluje tudi brez prijave. Prijavljeni uporabniki dobijo dodaten zavihek <b>Interaktivni portal</b>.</p>
+      <button class="gbtn" id="ugo">${GLOGO}Prijava z Googlom</button>
+      <p class="uprivacy">${PRIVACY}</p>${admLinkHtml()}`;
+  }
+  openSheet("#usheet");
+}
+function admLinkHtml(){return `<div class="uadm"><button id="admopen2">${isAdmin?"Pregled skrbnika":"Prijava skrbnika (ključ)"}</button></div>`}
+function renderPortal(){
+  const feed=$("#feed");
+  if(!user){view="feed";render();return}
+  feed.innerHTML=`<div class="ucard"><div class="uhead"><div class="uav">${avatarHtml()}</div><div><h2>Zdravo, ${esc(userFirst())}!</h2><div class="psub">Interaktivni portal</div></div></div>
+    <p>Tukaj bo tvoj osebni prostor v Ortopedskem utripu. Portal je še v pripravi, nove možnosti bodo dodane postopoma.</p></div>`;
+}
 
 /* ---- stanje ---- */
 let posts=[], stats={}, focus=null, loaded=false, loadErr=false, lastLoad=0;
@@ -830,12 +956,14 @@ function card(p){
 function render(){
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.view===view)));
   $("#reviewtab").hidden=!isAdmin;
+  userUI();
   $("#ortolink").classList.toggle("on",isAdmin);
   const ab=$("#admopen");ab.classList.toggle("on",isAdmin);ab.setAttribute("aria-label",isAdmin?"Pregled skrbnika":"Prijava skrbnika");ab.title=ab.getAttribute("aria-label");
   renderChips();
   const tf=$("#tagfilter");tf.classList.toggle("on",!!tag&&(view==="feed"||view==="saved"));$("#tagtext").textContent=tag?"Oznaka: #"+tag:"";
   const feed=$("#feed");
   if(view==="mine"){renderMine();return}
+  if(view==="portal"){renderPortal();return}
   if(view==="review"){renderReview();return}
   if(!loaded){feed.innerHTML=loadErr?`<div class="empty">Objav ni bilo mogoče naložiti. Preveri internetno povezavo.<br><button class="btn2" data-reload="1">Poskusi znova</button></div>`:`<div class="empty">Nalagam objave …</div>`;return}
   const qq=q.trim().toLowerCase();
@@ -1078,6 +1206,12 @@ document.addEventListener("click",async e=>{
   if(t.id==="sgsend"){sendSuggest();return}
   if(t.id==="sgmine"){closeSheets();view="mine";mySugg=null;window.scrollTo(0,0);render();return}
   if(d.close){closeSheets();return}
+  if(t.id==="useropen"){e.preventDefault();openUserSheet();return}
+  if(t.id==="ugo"){authLogin();return}
+  if(t.id==="uout"){authLogout();return}
+  if(t.id==="udel"){authDelete();return}
+  if(t.id==="uportal"){closeSheets();view="portal";window.scrollTo(0,0);render();return}
+  if(t.id==="admopen2"){closeSheets();if(isAdmin){view="review";admSugg=null;window.scrollTo(0,0);render();return}$("#admkey").value="";$("#admmsg").textContent="";openSheet("#admsheet");setTimeout(()=>$("#admkey").focus(),50);return}
   if(t.id==="admopen"){e.preventDefault();if(isAdmin){view="review";admSugg=null;window.scrollTo(0,0);render();return}$("#admkey").value="";$("#admmsg").textContent="";openSheet("#admsheet");setTimeout(()=>$("#admkey").focus(),50);return}
   if(t.id==="admgo"){adminLogin();return}
   if(d.logout){adminLogout();return}
@@ -1182,7 +1316,7 @@ $("#instyes").addEventListener("click",async()=>{
 $("#instno").addEventListener("click",()=>{ls.set("ou-inst-later",Date.now()+7*24*3600*1000);instUI()});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 $("#addbtn").classList.add("on");
-render();load().then(openHash);checkAdmin();pushInit();
+render();load().then(openHash);checkAdmin();pushInit();authInit();
 
 </script>
 </body>

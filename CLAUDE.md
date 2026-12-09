@@ -84,7 +84,7 @@ Tri načrtovana opravila na lastnikovem računu (Claude Code, vidna z orodji `li
 
 ## Česa ta repozitorij ne vsebuje
 - **Artefakt na claude.ai** (https://claude.ai/artifact/E8iHkyJXB3YS2u2HmFTqE9) je stara skrbniška različica. Ne uporablja se več in je opravila ne posodabljajo.
-- Skrbniški ključ: lastnik ga vpiše v aplikacijo z ikono ključavnice. V bazi je shranjena samo zgoščena vrednost.
+- Skrbniški ključ: lastnik ga vpiše v aplikacijo (ikona osebe → »Prijava skrbnika«). V bazi je shranjena samo zgoščena vrednost.
 
 ## Zgodovina pomembnih odločitev
 - Objave so kolegom vidne šele po ponovnem preverjanju.
@@ -92,4 +92,5 @@ Tri načrtovana opravila na lastnikovem računu (Claude Code, vidna z orodji `li
 - Priloge k predlogom (PDF/slike) se po porabi samodejno izbrišejo. Besedilo iz njih se izlušči v skrbnikovem brskalniku ob odobritvi (pdf.js in tesseract.js iz CDN).
 - Gumb »Namesti aplikacijo«: obvestila naj prihajajo pod imenom aplikacije, ne Chroma.
 - Pri vsaki posodobitvi lastniku izrecno povej, katere datoteke so se spremenile.
+- Prijava z Google računom (od 9. 12. 2026, neobvezna): prijavljeni vidijo zavihek »Portal« (Interaktivni portal), katerega vsebino lastnik določi postopoma. Gumb za prijavo je desno zgoraj (ikona osebe). Prijava skrbnika s ključem je od takrat v istem oknu (povezava »Prijava skrbnika«), ne več z ikono ključavnice. Podrobnosti v `docs/ZALEDJE.md`.
 - Razdelek »Zate« v aplikaciji (od 7. 12. 2026) predlaga do 3 objave zadnjih 21 dni, podobne objavam, ki jih je bralec na tej napravi všečkal ali shranil. Upošteva samo podrobnejše oznake, oznake področij (`FY_SKIP`) prezre. Deluje samo v brskalniku, brez sprememb baze.
