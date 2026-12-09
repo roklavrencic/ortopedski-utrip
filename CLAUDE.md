@@ -54,6 +54,8 @@ Pomembna polja v `data`:
   - `why`: točno 3 točke, ločene s podpičjem; kartica jih prikaže kot »Na kratko«;
   - `text`: razdelki z naslovi v VELIKIH ČRKAH. Pri temah so to KAJ JE / KAKO PREPOZNAŠ / KAKO ZDRAVIŠ / PASTI, pri člankih KAJ SO NAREDILI / KAJ SO UGOTOVILI / KAJ TO POMENI ZAME / OMEJITVE / ALI SPREMINJA PRAKSO?
 - `check`: `{date, status, note, sources[], recheck?: {date, status: ok|corrected, note}}`. Brez `recheck` objava bralcem ni vidna.
+- `quiz` (od 9. 12. 2026, samo nove objave): `[{q, a[], c, e}]`. Pomeni: vprašanje, 4 odgovori, indeks pravilnega odgovora (od 0) in kratka razlaga. Običajna objava ima 1 vprašanje, Pregled tedna (`review`) jih ima 10. Aplikacija jih prikaže na koncu razširjene objave, odgovore pa hrani samo v brskalniku (`ou-kviz`). Vrstni red odgovorov aplikacija premeša.
+- `kind: "fact"` je **Zanimivost dneva**: 1–2 povedi, objavi jo jutranje opravilo. Aplikacija najnovejšo prikaže nad »Danes v utripu«, iz seznama »Vse« pa so zanimivosti izločene (vidne so pod »Zanimivosti«).
 - Neobvezno: `figure` `{svg, caption, credit}` in `photo` `{url, alt, caption, author, license, licenseUrl, sourceUrl}`.
 - Funkcija `cleanPost()` v `index.html` je merodajna za to, kaj aplikacija sprejme.
 
@@ -76,6 +78,7 @@ Tri načrtovana opravila na lastnikovem računu (Claude Code, vidna z orodji `li
 | Preverjanje objav (recheck, prijave) | 6:12, 11:12 in 15:12 | `opravila/preverjanje-objav.md` | `trig_01F8RJ4oza43xVQ21fJ6XcVG` |
 - Navodila spremeniš tako, da najprej popraviš datoteko v `opravila/`, nato celotno besedilo pošlješ z `update_trigger` (polje `prompt`). Datoteka in opravilo morata ostati enaka.
 - Opravil ne briši in ne ustvarjaj na novo: ta seja jim ne more dodeliti priključkov (Supabase, PubMed, Parallel_Search), zato bi novo opravilo ostalo brez njih. Priključke ureja lastnik na claude.ai. Strava je priključena skupno za vsa lastnikova opravila in je ni mogoče izključiti samo pri teh treh; opravila je ne uporabljajo, zato jo pusti.
+- Literatura: opravila za članke in učne teme smejo brati mapo Google Drive »Ortopedski utrip – literatura« (id `16ki4DnP0pVsvBVGE4-F1a_OpGEJbPLdI`), kamor lastnik odlaga PDF-je in slike. Priključek Google Drive opravilom doda lastnik na claude.ai. Navodila jim dovolijo brati samo navedene mape. Če lastnik deli še kakšno mapo, njen id dodaj v točko 1b obeh navodil.
 - Opravila pišejo samo v Supabase. Artefakta na claude.ai ne uporabljamo več (lastnikova odločitev 7. 12. 2026).
 - Zanimanje bralcev (všečki vseh bralcev, zadnjih 14 dni, všeček 1 točka, shranitev 2) se določa po **vsebini** všečkanih objav (naslov, povzetek, podrobnejše oznake), **ne po področju**. Primer lastnika: všeček objave o blokadah pri artroplastiki pomeni več objav o blokadah, ne o artroplastiki. Zato ima vsaka objava poleg oznake področja (prva) še 1–3 podrobnejše oznake vsebine.
 
