@@ -348,7 +348,21 @@ article{margin-bottom:16px}
 .fyt{min-width:0;display:flex;flex-direction:column;gap:2px}
 .fyt b{font:600 1rem "Newsreader",Georgia,serif;line-height:1.25}
 .fyt span{font-size:.75rem;color:var(--muted)}
-@media (max-width:659px){.today,.fband,.fy{margin-left:12px;margin-right:12px}}
+.fact{max-width:640px;margin:0 auto 12px;background:var(--card);border:1px solid color-mix(in srgb,var(--fact) 35%,var(--line));border-left:4px solid var(--fact);border-radius:14px;padding:12px 16px}
+.fact .fck{display:block;font:800 .7rem Manrope,"Instrument Sans",system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--fact);margin-bottom:4px}
+.fact p{margin:0;font:500 1.02rem/1.5 "Newsreader",Georgia,serif;color:var(--ink)}
+.fact .fcs{margin-top:6px;font-size:.78rem;color:var(--muted)}.fact .fcs a{color:var(--muted)}
+.quiz{margin:14px 0 6px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:color-mix(in srgb,var(--accent) 5%,var(--card))}
+.quiz .qzk{font:800 .7rem Manrope,"Instrument Sans",system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);display:flex;justify-content:space-between;gap:8px}
+.qzi+.qzi{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.qzq{font-weight:600;margin:6px 0 8px;line-height:1.45}
+.qzo{display:block;width:100%;text-align:left;font:inherit;font-size:.95rem;line-height:1.4;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 6px;cursor:pointer;min-height:44px}
+.qzo b{margin-right:6px}
+.qzo:disabled{cursor:default}
+.qzo.ok{border-color:var(--news);background:color-mix(in srgb,var(--news) 14%,var(--card))}
+.qzo.bad{border-color:#C0392B;background:color-mix(in srgb,#C0392B 12%,var(--card))}
+.qzr{font-size:.92rem;line-height:1.5;margin-top:4px}.qzr b.ok{color:var(--news)}.qzr b.bad{color:#C0392B}
+@media (max-width:659px){.today,.fband,.fy,.fact{margin-left:12px;margin-right:12px}}
 @keyframes ouIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 @keyframes ouPop{0%{transform:scale(1)}40%{transform:scale(1.28)}100%{transform:scale(1)}}
 .more{animation:ouIn .25s ease}
@@ -548,6 +562,7 @@ let posts=[], stats={}, focus=null, loaded=false, loadErr=false, lastLoad=0;
 let liked=new Set(ls.get("ou-vsec",[])), saved=new Set(ls.get("ou-shranjeno",[])), myCm=new Set(ls.get("ou-moji-komentarji",[]));
 let view="feed", kind="all", tag=null, q="", areaSel=null;
 const openMore=new Set(), openCm=new Set(), openSrc=new Set(), cms={}, cmLoading=new Set(), cmDraft={};
+let quizAns=ls.get("ou-kviz",{});
 let adminKey=ls.get("ou-skrbnik",null), isAdmin=false, mySugg=null, admSugg=null, admNote={};
 
 /* ---- objave ---- */
@@ -565,6 +580,7 @@ function cleanPost(row){
   p.publishedAt=typeof d.publishedAt==="string"&&d.publishedAt?d.publishedAt:String(row.published_at||"");
   p.sortKey=Date.parse(row.published_at)||Date.parse(p.publishedAt)||0;
   cleanVis(d,p);
+  if(Array.isArray(d.quiz)){const qz=d.quiz.filter(x=>x&&typeof x==="object"&&x.q&&Array.isArray(x.a)&&x.a.length>=2&&x.a.length<=5&&Number.isInteger(+x.c)&&+x.c>=0&&+x.c<x.a.length).slice(0,d.kind==="review"?10:3).map(x=>({q:s(x.q,400),a:x.a.map(o=>s(o,250)),c:+x.c,e:s(x.e,700)}));if(qz.length)p.quiz=qz}
   if(d.check&&typeof d.check==="object"){const c=d.check;p.check={date:okDate(c.date)?c.date:"",status:VLABEL[c.status]?c.status:"partial",note:s(c.note,2500),sources:cleanSrc(c.sources)};if(c.recheck&&typeof c.recheck==="object"&&okDate(c.recheck.date))p.check.recheck={date:c.recheck.date,status:c.recheck.status==="corrected"?"corrected":"ok",note:s(c.recheck.note,1500)};if(!p.check.sources.length&&p.url)p.check.sources=[{label:p.source||"Vir",url:p.url}]}
   return p;
 }
@@ -689,10 +705,30 @@ function focusBandHtml(f,all){
     <span class="fbm">${day}. od ${total} dni · ${pl(n,["objava","objavi","objave","objav"])} s področja</span>
     <button data-tag="${esc(f.area)}">Pokaži objave</button></div><div class="fbimg">${thumbSvg(key,"fband")}</div></div>`;
 }
+/* ---- zanimivost dneva ---- */
+function factHtml(all){
+  const f=all.filter(p=>p.kind==="fact").sort((a,b)=>b.sortKey-a.sortKey)[0];
+  if(!f)return "";
+  const today=localDay(f.publishedAt)===todayISO(), src=srcOf(f)[0];
+  return `<div class="fact"><span class="fck">${today?"Zanimivost dneva":"Zanimivost"}</span><p>${esc(sumOf(f)||f.text)}</p>${src?`<div class="fcs">Vir: <a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.label)}</a></div>`:""}</div>`;
+}
+/* ---- vprašanja za preverjanje znanja ---- */
+function qzOrder(id,qi,n){const h=s=>{let x=2166136261;for(const c of s)x=Math.imul(x^c.charCodeAt(0),16777619);return x>>>0};return [...Array(n).keys()].sort((a,b)=>h(id+qi+"|"+a)-h(id+qi+"|"+b))}
+function quizHtml(p){
+  if(!p.quiz)return "";
+  const ans=quizAns[p.id]||{}, n=p.quiz.length, done=p.quiz.filter((x,i)=>ans[i]!=null).length, right=p.quiz.filter((x,i)=>ans[i]===x.c).length;
+  const items=p.quiz.map((x,i)=>{
+    const a=ans[i], got=a!=null, ord=qzOrder(p.id,i,x.a.length);
+    const opts=ord.map((oi,pos)=>`<button class="qzo${got&&oi===x.c?" ok":""}${got&&oi===a&&a!==x.c?" bad":""}" data-qz="${p.id}" data-qi="${i}" data-qa="${oi}"${got?" disabled":""}><b>${"ABCDE"[pos]})</b>${esc(x.a[oi])}</button>`).join("");
+    const res=got?`<div class="qzr">${a===x.c?`<b class="ok">Pravilno.</b>`:`<b class="bad">Ni pravilno.</b> Pravilni odgovor je ${"ABCDE"[ord.indexOf(x.c)]}.`} ${esc(x.e)}</div>`:"";
+    return `<div class="qzi"><div class="qzq">${n>1?(i+1)+". ":""}${esc(x.q)}</div>${opts}${res}</div>`;
+  }).join("");
+  return `<div class="quiz"><div class="qzk"><span>Preveri znanje</span>${n>1&&done?`<span>${right}/${done}${done<n?" od "+n:""}</span>`:""}</div>${items}</div>`;
+}
 function todayHtml(all){
-  const t=todayISO(), td=all.filter(p=>localDay(p.publishedAt)===t);
+  const t=todayISO(), td=all.filter(p=>p.kind!=="fact"&&localDay(p.publishedAt)===t);
   if(!td.length){
-    const last=all.map(p=>localDay(p.publishedAt)).filter(Boolean).sort().pop();
+    const last=all.filter(p=>p.kind!=="fact").map(p=>localDay(p.publishedAt)).filter(Boolean).sort().pop();
     return `<div class="today"><div><span class="tdk">Danes v utripu</span><b>Danes še ni novih objav</b></div>${last?`<div class="tdc"><span>Zadnje objave: ${fmtDate(last)}</span></div>`:""}</div>`;
   }
   const art=td.filter(p=>p.kind==="study"||p.kind==="news").length, top=td.filter(p=>p.kind==="topic").length, oth=td.length-art-top;
@@ -773,6 +809,7 @@ function card(p){
         ${p.fmt===2?"":fmtWhy(p)}
         ${(p.kind==="study"||p.kind==="news")&&(p.dateLabel||p.date)?`<div class="ev">${p.kind==="study"?"Članek je izšel":"Vir je bil objavljen"}: ${esc(p.dateLabel||fmtDate(p.date))}</div>`:""}
         ${p.evidence?`<div class="ev">Vrsta dokazov: ${esc(p.evidence)}</div>`:""}
+        ${quizHtml(p)}
       </div>`:""}
       <button class="rmore" data-more="${p.id}" aria-expanded="${openMore.has(p.id)}">${openMore.has(p.id)?"Prikaži manj":"Preberi več"}</button>
       ${verifyBlock(p)}
@@ -802,11 +839,11 @@ function render(){
   if(view==="review"){renderReview();return}
   if(!loaded){feed.innerHTML=loadErr?`<div class="empty">Objav ni bilo mogoče naložiti. Preveri internetno povezavo.<br><button class="btn2" data-reload="1">Poskusi znova</button></div>`:`<div class="empty">Nalagam objave …</div>`;return}
   const qq=q.trim().toLowerCase();
-  let list=posts.filter(p=>(view!=="saved"||saved.has(p.id))&&(kind==="all"||p.kind===kind)&&(!tag||p.tags.some(t=>t.toLowerCase()===tag.toLowerCase())));
+  let list=posts.filter(p=>(view!=="saved"||saved.has(p.id))&&(kind==="all"?(p.kind!=="fact"||view==="saved"||!!tag):p.kind===kind)&&(!tag||p.tags.some(t=>t.toLowerCase()===tag.toLowerCase())));
   if(areaSel)list=list.filter(p=>areaOf(p)[0]===areaSel);
   if(qq)list=list.filter(p=>[p.title,p.summary,p.hook,p.text,p.source,p.why,p.tags.join(" ")].join(" ").toLowerCase().includes(qq));
   const empty=view==="saved"&&!saved.size?"Shranjenih objav še ni. Tapni Shrani pod objavo, ki jo želiš prebrati kasneje.":qq?"Za to iskanje ni zadetkov.":"Ni objav s tem filtrom.";
-  feed.innerHTML=(view==="feed"&&!qq?todayHtml(posts)+focusBandHtml(focusActive(),posts)+(!tag&&!areaSel&&kind==="all"?forYouHtml(posts):""):"")+areaRowHtml(posts.filter(p=>view!=="saved"||saved.has(p.id)),areaSel)+(list.length?list.map(card).join(""):`<div class="empty">${empty}</div>`);
+  feed.innerHTML=(view==="feed"&&!qq?(!tag&&!areaSel&&kind==="all"?factHtml(posts):"")+todayHtml(posts)+focusBandHtml(focusActive(),posts)+(!tag&&!areaSel&&kind==="all"?forYouHtml(posts):""):"")+areaRowHtml(posts.filter(p=>view!=="saved"||saved.has(p.id)),areaSel)+(list.length?list.map(card).join(""):`<div class="empty">${empty}</div>`);
 }
 
 /* ---- komentarji ---- */
@@ -1027,6 +1064,7 @@ document.addEventListener("click",async e=>{
   if(d.area!==undefined){areaSel=d.area||null;render();return}
   if(d.tag){tag=d.tag;view=view==="saved"?"saved":"feed";window.scrollTo(0,0);render();return}
   if(t.id==="tagclear"){tag=null;render();return}
+  if(d.qz){const id=d.qz,i=+d.qi,a=+d.qa,o=quizAns[id]||{};if(o[i]==null){o[i]=a;quizAns[id]=o;const k=Object.keys(quizAns);if(k.length>400)delete quizAns[k[0]];ls.set("ou-kviz",quizAns);render()}return}
   if(d.more){const id=d.more,was=openMore.has(id);was?openMore.delete(id):openMore.add(id);render();if(was){const a=document.getElementById(id);if(a&&a.getBoundingClientRect().top<0)a.scrollIntoView({block:"start"})}return}
   if(d.like){const id=d.like,on=!liked.has(id);on?liked.add(id):liked.delete(id);ls.set("ou-vsec",[...liked]);stats[id]=stats[id]||{likes:0,comments:0};stats[id].likes=Math.max(0,stats[id].likes+(on?1:-1));t.setAttribute("aria-pressed",String(on));updateCounts(id);rpc("set_signal",{p_post:id,p_kind:"like",p_on:on,p_token:TOKEN}).catch(()=>{});return}
   if(d.save){const id=d.save,on=!saved.has(id);on?saved.add(id):saved.delete(id);ls.set("ou-shranjeno",[...saved]);rpc("set_signal",{p_post:id,p_kind:"save",p_on:on,p_token:TOKEN}).catch(()=>{});if(view==="saved")render();else{t.setAttribute("aria-pressed",String(on));t.innerHTML=ICON.save+(on?"Shranjeno":"Shrani")}return}
