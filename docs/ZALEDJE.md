@@ -74,5 +74,25 @@ Pravica `execute` je odvzeta vlogam `public`, `anon` in `authenticated` (migraci
 
 Funkcije uporabljajo `npm:web-push@3.6.7` in `SUPABASE_SERVICE_ROLE_KEY` iz okolja. VAPID ključa preberejo iz `app.config` prek `*_claim` funkcij. Javni VAPID ključ je tudi v `index.html` (konstanta `VAPID`). Če ga zamenjaš, se morajo vsi uporabniki znova naročiti.
 
+## Kvizi (od 11. 12. 2026)
+Prijavljeni uporabniki v Portalu izdelajo kviz (naslov, teme, 5–30 vprašanj) in rešujejo kvize vseh uporabnikov. Vsak kviz reši samo enkrat, pravilne odgovore, razlage in vire vidi po oddaji.
+
+Tabele (RLS vklopljen, `anon` in `authenticated` nimata neposrednega dostopa, vse gre prek RPC):
+- `public.quizzes`: `id`, `owner_id`, `title` (3–80), `areas[]`, `n` (5–30), `status` (`queued` → `generating` → `review` → `reviewing` → `published`, ali `rejected`/`failed`), `reason`, `note`, časi (`created_at`, `claimed_at`, `published_at`, `gen_fired_at`, `review_fired_at`).
+- `public.quiz_questions`: `quiz_id`, `n` (od 1), `kind` (`fact`/`case`), `area`, `q`, `a[4]`, `c` (0–3), `e`, `sources` (jsonb `[{label,url}]`).
+- `public.quiz_attempts`: `quiz_id`, `user_id`, `answers int[]` (indeks po `n`, −1 = brez odgovora), `score`, `total`.
+- `push_subs.user_id`: naprava prijavljenega uporabnika (za obvestilo avtorju).
+- `settings` ključ `kvizi` = `{"dnevno_vsi":5,"dnevno_uporabnik":3}` (omejitev zahtev na dan po slovenskem času).
+
+RPC za prijavljene (`authenticated`): `quiz_request(p_title,p_areas,p_n)`, `quiz_list()`, `quiz_get(p_id)` (brez `c`/`e`/virov, dokler uporabnik kviza ne reši), `quiz_submit(p_id,p_answers)`, `link_push_sub(p_endpoint)`.
+
+Funkcije za opravili (samo `postgres`): `app.quiz_claim('queued'|'review')`, `app.quiz_save(p_id,p_questions,'review'|'published',p_note)` (preveri obliko: 4 odgovori, viri https brez Drive, klinični primeri ≤ 25 %), `app.quiz_reject(p_id,p_reason,'rejected'|'failed')`, `app.quiz_areas()`, `app.quiz_limits()`.
+
+Samo `service_role`: `quiz_fire_claim(p_kind)` (označi en čakajoči kviz kot sprožen), `quiz_push_claim(p_id)` (enkratno obvestilo avtorju, ključ `kviz-<id>` v `push_log`).
+
+Potek: sprožilec `quiz_on_change` ob statusu `queued` ali `review` pokliče edge funkcijo `kviz-sprozi`, ta prek API sprožilca zažene opravilo **Izdelava kvizov** ali **Pregled kvizov**. Ob `published`/`rejected`/`failed` pokliče `push-kviz`, ki pošlje obvestilo na naprave avtorja (povezava `?kviz=<id>`). Varovalka pg_cron `kvizi-varovalka` (vsakih 20 minut) ponovno sproži, če kviz čaka že več kot 2 uri.
+
+Žetona API sprožilcev sta skrivnosti edge funkcij `KVIZ_IZDELAVA_TOKEN` in `KVIZ_PREGLED_TOKEN` (Supabase → Edge Functions → Secrets). Ustvari ju lastnik na claude.ai/code/routines (opravilo → Edit → Trigger → API → Generate token). Nikoli ju ne zapiši v repozitorij.
+
 ## Razširitve
 `pgcrypto`, `pg_net`, `pg_cron`.
