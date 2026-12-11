@@ -31,6 +31,12 @@ Dostop iz aplikacije poteka samo s *publishable* ključem (vloga `anon`). Vse pi
   - priloge je mogoče dodajati le 30 minut po oddaji predloga.
 - `add_push_sub(p_endpoint, p_p256dh, p_auth)` in `remove_push_sub(p_endpoint)` za naročnino na obvestila. Odjava naročnine ne izbriše, ampak nastavi `off_at`.
 
+## Prijava uporabnikov (Supabase Auth, od 9. 12. 2026)
+- Neobvezna prijava z Google računom. Aplikacija kliče Auth REST API neposredno (brez knjižnice): `/auth/v1/settings` (ali je Google vklopljen), `/auth/v1/authorize?provider=google` (implicitni tok, žetoni se vrnejo v delu naslova za `#`), `/auth/v1/user`, `/auth/v1/token?grant_type=refresh_token` in `/auth/v1/logout`. Seja je v brskalniku pod ključem `ou-seja`.
+- Prijavljen uporabnik vidi zavihek **Portal** (Interaktivni portal). Brez prijave aplikacija deluje kot prej.
+- `delete_my_account()` (samo `authenticated`, security definer): izbriše vrstico v `auth.users` za `auth.uid()`.
+- Nastavitve, ki jih uredi lastnik: v Google Cloud OAuth odjemalec (Web application) z Authorized JavaScript origin `https://roklavrencic.github.io` in redirect URI `https://ipxuyqyjhkapbfhayrja.supabase.co/auth/v1/callback`; v Supabase Authentication → Providers → Google (Client ID in Client secret) ter URL Configuration (Site URL in Redirect URL `https://roklavrencic.github.io/ortopedski-utrip/`). Client secret je samo v Supabase, nikoli v repozitoriju.
+
 ## RPC funkcije za skrbnika (prvi argument je `p_key`, preverja ga `app.is_admin`)
 - `admin_check`
 - `admin_suggestions`: vključuje seznam prilog in ob klicu izbriše porabljene priloge.
