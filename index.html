@@ -564,8 +564,10 @@ let toastT=null;
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),3500)}
 
 /* ---- Supabase ---- */
-async function sb(path,opt={}){
-  const r=await fetch(SB_URL+"/rest/v1/"+path,{...opt,headers:{apikey:SB_KEY,"Content-Type":"application/json",...(opt.headers||{})}});
+async function sb(path,opt={},anon){
+  const at=anon?null:await authToken();
+  const r=await fetch(SB_URL+"/rest/v1/"+path,{...opt,headers:{apikey:SB_KEY,"Content-Type":"application/json",...(at?{Authorization:"Bearer "+at}:{}),...(opt.headers||{})}});
+  if(r.status===401&&at){saveSession(null);userUI();return sb(path,opt,true)}
   if(!r.ok){let m="";try{const j=await r.json();m=j.message||""}catch(e){}const err=new Error(m||("Napaka "+r.status));err.status=r.status;throw err}
   if(r.status===204)return null;
   const txt=await r.text();return txt?JSON.parse(txt):null;
@@ -608,7 +610,9 @@ let authErr="";
   else if(p.get("error"))authErr=p.get("error_description")||p.get("error");
   try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
 })();
-async function authRefresh(){
+let refreshing=null;
+function authRefresh(){if(!refreshing)refreshing=authRefresh1().finally(()=>{refreshing=null});return refreshing}
+async function authRefresh1(){
   if(!session||!session.refresh_token)return false;
   try{const j=await authFetch("/token?grant_type=refresh_token",{method:"POST",body:JSON.stringify({refresh_token:session.refresh_token})});saveSession(fromTokens(j));return true}
   catch(e){if(e.status>=400&&e.status<500)saveSession(null);return false}
@@ -621,9 +625,9 @@ async function authToken(){
 async function authInit(){
   if(!session){if(authErr){toast("Prijava ni uspela. Poskusi znova.");authErr=""}return}
   const at=await authToken();if(!at){render();return}
-  try{const u=await authFetch("/user",{headers:{Authorization:"Bearer "+at}});const was=!user;saveSession({...session,user:u});if(was){view="portal";window.scrollTo(0,0);toast("Prijavljen si kot "+userName()+".")}}
+  try{const was=!user;const u=await authFetch("/user",{headers:{Authorization:"Bearer "+at}});if(!session){render();return}saveSession({...session,user:u});if(was){view="portal";window.scrollTo(0,0);toast("Prijavljen si kot "+userName()+".")}}
   catch(e){if(e.status===401||e.status===403)saveSession(null)}
-  render();
+  render();checkAdmin();
 }
 async function authLogin(){
   const b=$("#ugo");if(b)b.disabled=true;
@@ -636,7 +640,7 @@ async function authLogin(){
 async function authLogout(){
   const at=session&&session.access_token;saveSession(null);
   if(at)fetch(AUTH+"/logout",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+at}}).catch(()=>{});
-  if(view==="portal")view="feed";closeSheets();render();toast("Odjavljen si.");
+  if(view==="portal"||view==="review")view="feed";closeSheets();render();checkAdmin();toast("Odjavljen si.");
 }
 async function authDelete(){
   if(!confirm("Res želiš izbrisati račun? Izbrišejo se tvoje ime, e-naslov in podatki portala. Tega ni mogoče razveljaviti."))return;
@@ -1114,9 +1118,9 @@ async function setRep(id,st){
 }
 /* ---- skrbnik ---- */
 async function checkAdmin(){
-  if(!adminKey){isAdmin=false;return}
+  if(!adminKey&&!session){isAdmin=false;render();return}
   try{isAdmin=!!(await rpc("admin_check",{p_key:adminKey}))}catch(e){isAdmin=false}
-  if(!isAdmin){adminKey=null;ls.del("ou-skrbnik")}
+  if(!isAdmin&&adminKey){adminKey=null;ls.del("ou-skrbnik")}
   if(isAdmin){markAdminSub();if(new URLSearchParams(location.search).has("pregled")){view="review";admSugg=null;try{history.replaceState(null,"",location.pathname)}catch(e){}}}
   render();
 }
@@ -1273,7 +1277,7 @@ function pushUI(){
   $("#pushyes").hidden=isIOS&&!standalone;
 }
 async function markAdminSub(){
-  if(!isAdmin||!adminKey||!pushOK)return;
+  if(!isAdmin||!pushOK)return;
   try{const reg=await swReg();const sub=await reg.pushManager.getSubscription();
     if(sub&&Notification.permission==="granted"){await saveSub(sub);await rpc("admin_push_sub",{p_key:adminKey,p_endpoint:sub.endpoint})}}catch(e){}
 }
@@ -1316,7 +1320,7 @@ $("#instyes").addEventListener("click",async()=>{
 $("#instno").addEventListener("click",()=>{ls.set("ou-inst-later",Date.now()+7*24*3600*1000);instUI()});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 $("#addbtn").classList.add("on");
-render();load().then(openHash);checkAdmin();pushInit();authInit();
+render();load().then(openHash);if(!session)checkAdmin();pushInit();authInit();
 
 </script>
 </body>

@@ -85,7 +85,7 @@ Tri načrtovana opravila na lastnikovem računu (Claude Code, vidna z orodji `li
 
 ## Česa ta repozitorij ne vsebuje
 - **Artefakt na claude.ai** (https://claude.ai/artifact/E8iHkyJXB3YS2u2HmFTqE9) je stara skrbniška različica. Ne uporablja se več in je opravila ne posodabljajo.
-- Skrbniški ključ: lastnik ga vpiše v aplikacijo (ikona osebe → »Prijava skrbnika«). V bazi je shranjena samo zgoščena vrednost.
+- Skrbnik: lastnikov Google račun je v `app.admin_users`, zato je po prijavi z Googlom samodejno skrbnik. Skrbniški ključ ostaja kot rezerva: lastnik ga vpiše v aplikacijo (ikona osebe → »Prijava skrbnika«). V bazi je shranjena samo zgoščena vrednost.
 
 ## Zgodovina pomembnih odločitev
 - Objave so kolegom vidne šele po ponovnem preverjanju.
