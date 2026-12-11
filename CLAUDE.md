@@ -14,6 +14,7 @@ Ortopedski utrip je izobraževalni ortopedski »feed« v slovenščini za specia
 |---|---|
 | `index.html` | Celotna aplikacija (HTML + CSS + JS v eni datoteki, brez build koraka in brez odvisnosti). |
 | `sw.js` | Service worker: namestitev aplikacije (PWA), predpomnilnik in **prikaz potisnih obvestil**. |
+| `zasebnost.html` | Stran o zasebnosti (povezava zanjo je vpisana v Google Auth Platform → Branding). |
 | `manifest.webmanifest`, `icon-*.png` | Namestitev aplikacije na telefon. |
 | `docs/ZALEDJE.md` | Opis baze Supabase, RPC funkcij, obvestil in pravil dostopa. |
 | `supabase/functions/*/index.ts` | Izvorna koda edge funkcij za obvestila (referenca, nameščene so na Supabase). |
