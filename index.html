@@ -471,7 +471,7 @@ article{box-shadow:0 1px 2px rgba(15,30,45,.06),0 8px 22px rgba(15,30,45,.07)}
       <button class="tab" role="tab" aria-selected="true" data-view="feed">Novo</button>
       <button class="tab" role="tab" aria-selected="false" data-view="saved">Shranjeno</button>
       <button class="tab" role="tab" aria-selected="false" data-view="mine">Moje teme</button>
-      <button class="tab" role="tab" aria-selected="false" data-view="portal" id="portaltab" hidden title="Interaktivni portal">Portal</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="portal" id="portaltab" hidden>Interaktivni zavihek</button>
       <button class="tab" role="tab" aria-selected="false" data-view="review" id="reviewtab" hidden>Pregled</button>
     </div>
   </div>
@@ -487,7 +487,7 @@ article{box-shadow:0 1px 2px rgba(15,30,45,.06),0 8px 22px rgba(15,30,45,.07)}
 </main>
 <footer>
   <p>Vse objave, povzetke in preverjanja v Ortopedskem utripu samodejno pripravlja umetna inteligenca (Claude, Anthropic). Lahko vsebujejo napake. Vir vsake objave je naveden pod gumbom Vir ali Viri.</p>
-  <p>Komentarji in predlogi tem se shranjujejo v podatkovni bazi v EU skupaj z imenom, ki ga vpišeš. Račun ni potreben; svoj komentar lahko izbrišeš z iste naprave. Prijava z Google računom je neobvezna in odpre zavihek Portal. <a href="zasebnost.html">Zasebnost</a></p>
+  <p>Komentarji in predlogi tem se shranjujejo v podatkovni bazi v EU skupaj z imenom, ki ga vpišeš. Račun ni potreben; svoj komentar lahko izbrišeš z iste naprave. Prijava z Google računom je neobvezna in odpre Interaktivni zavihek. <a href="zasebnost.html">Zasebnost</a></p>
 </footer>
 <a class="askbtn" id="ortolink" href="https://claude.ai/artifact/E8iHkyJXB3YS2u2HmFTqE9" target="_blank" rel="noopener" title="Odpre različico na claude.ai, kjer je na voljo klepet (samo za skrbnika)">Klepet z Ortopedkom</a>
 <button class="fab" id="addbtn" aria-label="Predlagaj temo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -551,7 +551,7 @@ article{box-shadow:0 1px 2px rgba(15,30,45,.06),0 8px 22px rgba(15,30,45,.07)}
 </div>
 <div class="sheet" id="usheet" role="dialog" aria-modal="true" aria-labelledby="utitle">
   <div class="panel short">
-    <div class="phead"><div><p class="ptitle" id="utitle">Prijava</p><div class="psub" id="usub">Neobvezno: odpre zavihek Interaktivni portal</div></div><button class="x" data-close="1" aria-label="Zapri">×</button></div>
+    <div class="phead"><div><p class="ptitle" id="utitle">Prijava</p><div class="psub" id="usub">Neobvezno: odpre Interaktivni zavihek</div></div><button class="x" data-close="1" aria-label="Zapri">×</button></div>
     <div class="form" id="uform"></div>
   </div>
 </div>
@@ -679,7 +679,7 @@ async function authLogout(){
   if(view==="portal"||view==="review")view="feed";closeSheets();render();checkAdmin();toast("Odjavljen si.");
 }
 async function authDelete(){
-  if(!confirm("Res želiš izbrisati račun? Izbrišejo se tvoje ime, e-naslov in podatki portala. Tega ni mogoče razveljaviti."))return;
+  if(!confirm("Res želiš izbrisati račun? Izbrišejo se tvoje ime, e-naslov in podatki Interaktivnega zavihka. Tega ni mogoče razveljaviti."))return;
   try{const at=await authToken();if(!at)throw new Error("seja");
     const r=await fetch(SB_URL+"/rest/v1/rpc/delete_my_account",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+at,"Content-Type":"application/json"},body:"{}"});
     if(!r.ok)throw new Error("Napaka "+r.status);
@@ -692,7 +692,7 @@ function userFirst(){return userName().split(" ")[0]}
 function userPic(){const u=userMeta().avatar_url||userMeta().picture||"";return /^https:\/\/[a-z0-9.-]+\.googleusercontent\.com\//i.test(u)?u:""}
 function avatarHtml(){const p=userPic();return p?`<img src="${esc(p)}" alt="" referrerpolicy="no-referrer">`:`<span class="ini">${esc(initials(userName()))}</span>`}
 const GLOGO='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
-const PRIVACY='Ob prijavi se v podatkovni bazi v EU shranijo tvoje ime, e-naslov in slika profila iz Google računa. Uporabljajo se samo za prijavo in tvoj portal; drugi uporabniki jih ne vidijo. Račun lahko kadar koli izbrišeš. <a href="zasebnost.html">Več o zasebnosti</a>';
+const PRIVACY='Ob prijavi se v podatkovni bazi v EU shranijo tvoje ime, e-naslov in slika profila iz Google računa. Uporabljajo se samo za prijavo in tvoj Interaktivni zavihek; drugi uporabniki jih ne vidijo. Račun lahko kadar koli izbrišeš. <a href="zasebnost.html">Več o zasebnosti</a>';
 function userUI(){
   const b=$("#useropen");
   if(user){b.innerHTML=avatarHtml();b.classList.add("on");b.setAttribute("aria-label","Moj račun: "+userName())}
@@ -705,11 +705,11 @@ function openUserSheet(){
   if(user){
     $("#utitle").textContent="Moj račun";$("#usub").textContent="Prijavljen z Google računom";
     f.innerHTML=`<div class="uhead"><div class="uav">${avatarHtml()}</div><div><b>${esc(userName())}</b><div class="psub">${esc(user.email||"")}</div></div></div>
-      <div class="row"><button class="go" id="uportal">Odpri portal</button><button class="btn2" id="uout">Odjava</button></div>
+      <div class="row"><button class="go" id="uportal">Odpri Interaktivni zavihek</button><button class="btn2" id="uout">Odjava</button></div>
       <p class="uprivacy">${PRIVACY}</p><button class="udanger" id="udel">Izbriši račun</button>${admLinkHtml()}`;
   }else{
-    $("#utitle").textContent="Prijava";$("#usub").textContent="Neobvezno: odpre zavihek Interaktivni portal";
-    f.innerHTML=`<p class="om">Aplikacija deluje tudi brez prijave. Prijavljeni uporabniki dobijo dodaten zavihek <b>Interaktivni portal</b> s kvizi, ki jih lahko rešujejo in izdelajo sami.</p>
+    $("#utitle").textContent="Prijava";$("#usub").textContent="Neobvezno: odpre Interaktivni zavihek";
+    f.innerHTML=`<p class="om">Aplikacija deluje tudi brez prijave. Prijavljeni uporabniki dobijo <b>Interaktivni zavihek</b> s kvizi, ki jih lahko rešujejo in izdelajo sami.</p>
       <button class="gbtn" id="ugo">${GLOGO}Prijava z Googlom</button>
       <p class="uprivacy">${PRIVACY}</p>${admLinkHtml()}`;
   }
@@ -743,7 +743,7 @@ function renderPortal(){
   if(!user){view="feed";render();return}
   if(qzMode==="make"){feed.innerHTML=qzMakeHtml();return}
   if(qzMode==="solve"||qzMode==="result"){feed.innerHTML=qzCur&&qzCur.loading?`<div class="empty">Nalagam kviz …</div>`:(qzMode==="solve"?qzSolveHtml():qzResultHtml());return}
-  const head=`<div class="ucard"><div class="uhead"><div class="uav">${avatarHtml()}</div><div><h2>Zdravo, ${esc(userFirst())}!</h2><div class="psub">Interaktivni portal</div></div></div>
+  const head=`<div class="ucard"><div class="uhead"><div class="uav">${avatarHtml()}</div><div><h2>Zdravo, ${esc(userFirst())}!</h2><div class="psub">Interaktivni zavihek</div></div></div>
     <p>Reši kvize kolegov ali izdelaj svojega. Vprašanja pripravi umetna inteligenca iz preverjenih virov, nato jih še enkrat strokovno pregleda.</p>
     <button class="go qzbig" data-qzmake="1">Izdelaj kviz</button><div class="psub qzquota">${qzData?esc(qzQuotaTxt(qzData.quota)):""}</div></div>`;
   if(!qzData){feed.innerHTML=head+(qzErr?`<div class="empty">${esc(qzErr)}<br><button class="btn2" data-qzreload="1">Poskusi znova</button></div>`:`<div class="empty">Nalagam kvize …</div>`);if(!qzErr)qzLoad();return}
@@ -870,7 +870,7 @@ function qzClick(t,d){
 /* pasica za registracijo na prvi strani */
 function regBandHtml(){
   if(user||ls.get("ou-reg-later",0)>Date.now())return "";
-  return `<div class="regband"><span><b>Za polno izkušnjo Ortopedskega utripa se registriraj in prijavi.</b><br>Prijavljeni rešujejo in izdelujejo kvize v Interaktivnem portalu.</span><button class="yes" data-reg="1">Prijava z Googlom</button><button class="x" data-regno="1" aria-label="Skrij">×</button></div>`;
+  return `<div class="regband"><span><b>Za polno izkušnjo Ortopedskega utripa se registriraj in prijavi.</b><br>Prijavljeni rešujejo in izdelujejo kvize v Interaktivnem zavihku.</span><button class="yes" data-reg="1">Prijava z Googlom</button><button class="x" data-regno="1" aria-label="Skrij">×</button></div>`;
 }
 
 /* ---- stanje ---- */
