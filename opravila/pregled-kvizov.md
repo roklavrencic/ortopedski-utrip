@@ -16,6 +16,8 @@ Kviz bodo reševali specializanti ortopedije, zato mora biti vsak odgovor pravil
 - Preveri, da vsak vir ima delujočo https povezavo (ne Drive) in da ustreza vsebini. Izmišljenih ali nedosegljivih virov ne puščaj.
 - Preveri slog (kot na specialističnem izpitu), jasnost, slovenščino, decimalno vejico in razlago kratic ob prvi uporabi.
 - Preveri, da kliničnih primerov (kind "case") ni več kot 25 % in da se vprašanja ne ponavljajo: ne znotraj kviza in ne z vprašanji iz že objavljenih kvizov (točka 5.4). Ista snov je dovoljena, vendar mora biti vprašanje drugače zastavljeno (drug vidik, druga situacija, drugačna oblika). Ponovljeno vprašanje nadomesti z novim, preverjenim.
+- TRAVMATOLOGIJA: če ima kviz 3 ali več področij in je med njimi travma, je travmatoloških vprašanj največ 10 % (zaokroženo navzdol). Tudi vprašanje o zlomu ali poškodbi pri drugem področju je travmatološko (area "travma"). Odvečna travmatološka vprašanja nadomesti s preverjenimi netravmatološkimi vprašanji z drugih izbranih področij.
+- Snov naj prihaja iz celotne literature, ne le iz objav aplikacije. Če kviz večinoma ponavlja snov objav aplikacije, nekaj vprašanj nadomesti z vprašanji iz druge pomembne snovi za specialistični izpit.
 - Napačno ali nejasno vprašanje POPRAVI. Če ga ne moreš zanesljivo popraviti, ga NADOMESTI z novim, preverjenim vprašanjem z istega področja ali ga ODSTRANI (kviz mora imeti vsaj 5 vprašanj). Pravilni odgovori naj bodo razporejeni po različnih mestih (0–3).
 - Nikoli si ne izmišljuj podatkov ali virov. Vprašanj in besedila z Orthobullets ali iz knjig ne prepisuj.
 
