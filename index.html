@@ -406,6 +406,9 @@ article{margin-bottom:16px}
 .qzsubmit{margin:0 16px 24px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.88rem;color:var(--muted)}
 .qzscore{display:flex;align-items:baseline;gap:10px;margin:6px 0}.qzscore b{font:700 2rem "Instrument Sans",sans-serif;color:var(--accent)}.qzscore span{font-size:1.1rem;color:var(--muted)}
 .qzpct{margin-top:6px}
+.bkrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.bkrow .btn2{margin:0}
+.bkst{margin:10px 0}.bkst1{display:flex;justify-content:space-between;gap:8px;font-size:.92rem}
+.bkbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px}.bkbar i{display:block;height:100%;background:var(--news)}
 .qzsrc{margin-top:6px;font-size:.85rem}.qzsrc summary{cursor:pointer;color:var(--accent)}.qzsrc ul{margin:6px 0 0;padding-left:18px}.qzsrc a{color:var(--accent);word-break:break-word}
 .regband{position:relative;margin:0 0 12px;background:var(--accent-soft);border:1px solid var(--accent);border-radius:12px;padding:12px 40px 12px 14px;font-size:.92rem;line-height:1.4;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 .regband span{flex:1 1 220px}
@@ -609,7 +612,7 @@ function errText(e){
   const m=e&&e.message||"";
   if(/Failed to fetch|NetworkError|Load failed/i.test(m))return "Ni povezave s strežnikom. Preveri internetno povezavo.";
   if(/preveč/i.test(m))return "Preveč zahtev v kratkem času. Poskusi čez nekaj minut.";
-  if(/naslov mora|naslov ne sme|izberi vsaj|število vprašanj|največje dovoljeno|kvota kvizov|že rešil|prijava je potrebna|neveljavni odgovori/i.test(m))return m.charAt(0).toUpperCase()+m.slice(1)+".";
+  if(/naslov mora|naslov ne sme|izberi vsaj|število vprašanj|največje dovoljeno|kvota kvizov|že rešil|prijava je potrebna|neveljavni odgovori|vprašanje ne obstaja|neveljaven odgovor/i.test(m))return m.charAt(0).toUpperCase()+m.slice(1)+".";
   if(/ime mora|komentar mora|tema mora|opis je|objava ne obstaja|ni dovoljenja/i.test(m))return m.charAt(0).toUpperCase()+m.slice(1)+".";
   return "Prišlo je do napake. Poskusi znova.";
 }
@@ -675,7 +678,7 @@ async function authLogin(){
 async function authLogout(){
   const at=session&&session.access_token;saveSession(null);
   if(at)fetch(AUTH+"/logout",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+at}}).catch(()=>{});
-  qzData=null;qzCur=null;qzMode="list";qzMake=null;qzPractice=null;
+  qzData=null;qzCur=null;qzMode="list";qzMake=null;qzPractice=null;bk=null;bkStats=null;
   if(view==="portal"||view==="review")view="feed";closeSheets();render();checkAdmin();toast("Odjavljen si.");
 }
 async function authDelete(){
@@ -724,7 +727,7 @@ function qzSaveDraft(){const k=Object.keys(qzDraft);if(k.length>30)delete qzDraf
 function pct(s,t){return t?Math.round(100*s/t):0}
 async function qzLoad(){
   if(qzLoading)return;qzLoading=true;qzErr="";
-  try{qzData=await rpc("quiz_list")}catch(e){qzErr=errText(e)}
+  try{const r=await Promise.all([rpc("quiz_list"),rpc("bank_stats").catch(()=>null)]);qzData=r[0];bkStats=r[1]}catch(e){qzErr=errText(e)}
   qzLoading=false;if(view==="portal")renderPortal();
 }
 async function qzOpen(id){
@@ -733,7 +736,7 @@ async function qzOpen(id){
   catch(e){qzMode="list";qzCur=null;toast(/ne obstaja/i.test(e.message||"")?"Kviz ne obstaja ali še ni objavljen.":errText(e))}
   if(view==="portal")renderPortal();
 }
-function qzBack(){qzMode="list";qzCur=null;qzPractice=null;window.scrollTo(0,0);renderPortal();qzLoad()}
+function qzBack(){qzMode="list";qzCur=null;qzPractice=null;bk=null;window.scrollTo(0,0);renderPortal();qzLoad()}
 function qzAreasTxt(a){return (a||[]).length>=13?"vse teme":(a||[]).join(", ")}
 function qzQuotaTxt(q){if(!q)return "";return `Danes: ${q.me}/${q.lim_user} tvojih zahtev · ${q.all}/${q.lim_all} za vse uporabnike`}
 function qzCanMake(q){return q&&q.me<q.lim_user&&q.all<q.lim_all}
@@ -742,10 +745,11 @@ function renderPortal(){
   const feed=$("#feed");
   if(!user){view="feed";render();return}
   if(qzMode==="make"){feed.innerHTML=qzMakeHtml();return}
+  if(qzMode==="bank"){if(bk){feed.innerHTML=bkHtml();return}qzMode="list"}
   if(qzMode==="solve"||qzMode==="result"){feed.innerHTML=qzCur&&qzCur.loading?`<div class="empty">Nalagam kviz …</div>`:(qzMode==="solve"?qzSolveHtml():qzResultHtml());return}
   const head=`<div class="ucard"><div class="uhead"><div class="uav">${avatarHtml()}</div><div><h2>Zdravo, ${esc(userFirst())}!</h2><div class="psub">Interaktivni zavihek</div></div></div>
     <p>Reši kvize kolegov ali izdelaj svojega. Vprašanja pripravi umetna inteligenca iz preverjenih virov, nato jih še enkrat strokovno pregleda.</p>
-    <button class="go qzbig" data-qzmake="1">Izdelaj kviz</button><div class="psub qzquota">${qzData?esc(qzQuotaTxt(qzData.quota)):""}</div></div>`;
+    <button class="go qzbig" data-qzmake="1">Izdelaj kviz</button><div class="psub qzquota">${qzData?esc(qzQuotaTxt(qzData.quota)):""}</div></div>`+bkCardHtml();
   if(!qzData){feed.innerHTML=head+(qzErr?`<div class="empty">${esc(qzErr)}<br><button class="btn2" data-qzreload="1">Poskusi znova</button></div>`:`<div class="empty">Nalagam kvize …</div>`);if(!qzErr)qzLoad();return}
   const req=qzData.requests||[], pub=qzData.published||[];
   const reqHtml=req.length?`<h3 class="sec">Moje zahteve</h3>${req.map(r=>`<div class="qzc"><div class="qzt">${esc(r.title)}</div>
@@ -849,6 +853,12 @@ function qzPracticeHtml(){
 
 /* dogodki portala (klici iz glavnega poslušalca klikov) */
 function qzClick(t,d){
+  if(d.bk){bkOpen(d.bk);return true}
+  if(d.bkpick!==undefined){bkAnswer(+d.bkpick);return true}
+  if(d.bknext){bkNext();return true}
+  if(d.bksave){bkSave(+d.bksave);return true}
+  if(d.bkrep){bkReport(+d.bkrep);return true}
+  if(d.bkunsave){bkUnsave(+d.bkunsave);return true}
   if(d.qzmake){qzMode="make";qzMake=null;window.scrollTo(0,0);renderPortal();if(!qzData)qzLoad();return true}
   if(d.qzback){qzBack();return true}
   if(d.qzreload){qzData=null;qzErr="";renderPortal();return true}
@@ -865,6 +875,106 @@ function qzClick(t,d){
   if(d.qznext){qzPractice.i++;qzPractice.ans=null;window.scrollTo(0,0);renderPortal();return true}
   if(d.qzpracend){qzPractice=null;window.scrollTo(0,0);renderPortal();return true}
   return false;
+}
+
+/* ---- neskončni kviz (skupna banka vprašanj) ---- */
+let bkStats=null, bk=null;
+const BK_Q=["vprašanje","vprašanji","vprašanja","vprašanj"];
+function bkCardHtml(){
+  const s=bkStats;if(!s)return "";
+  const st=s.answered>0;
+  return `<div class="ucard"><div class="qzk2">Neskončni kviz</div><h2>Banka vprašanj</h2>
+    <p>Vprašanja iz skupne banke, ki se vsako noč dopolni. Rešuješ jih eno za drugim, kolikor dolgo želiš, in po vsakem odgovoru vidiš razlago in vire.</p>
+    <div class="psub">${st?`Odgovoril si na ${plural(s.answered,BK_Q)} (${pct(s.correct,s.answered)} % pravilnih) · `:""}${s.left?`še ${s.left} novih`:"trenutno ni novih vprašanj"}</div>
+    <button class="go qzbig" data-bk="play">${st?"Nadaljuj":"Začni"}</button>
+    ${s.wrong||s.saved||st?`<div class="bkrow">${s.wrong?`<button class="btn2" data-bk="retry">Ponovi napačne (${s.wrong})</button>`:""}${s.saved?`<button class="btn2" data-bk="saved">Shranjena (${s.saved})</button>`:""}${st?`<button class="btn2" data-bk="stats">Statistika</button>`:""}</div>`:""}</div>`;
+}
+async function bkOpen(mode){
+  const b=bk={mode,loading:true,buf:[],res:null,pick:null,ok:0,bad:0,i:0,total:0};
+  qzMode="bank";window.scrollTo(0,0);renderPortal();
+  try{
+    if(mode==="play"){const r=await rpc("bank_next",{p_exclude:[],p_n:5});b.buf=r.items||[];b.left=r.left}
+    else if(mode==="retry"){b.buf=await rpc("bank_wrong")||[];b.total=b.buf.length}
+    else if(mode==="saved")b.list=await rpc("bank_saved")||[];
+    else bkStats=await rpc("bank_stats");
+  }catch(e){b.err=errText(e)}
+  b.loading=false;if(bk===b&&view==="portal"&&qzMode==="bank")renderPortal();
+}
+function bkFill(b){
+  if(!b.fillP)b.fillP=(async()=>{
+    try{const r=await rpc("bank_next",{p_exclude:b.buf.map(x=>x.id),p_n:5}), have=new Set(b.buf.map(x=>x.id));
+      (r.items||[]).forEach(x=>{if(!have.has(x.id))b.buf.push(x)});b.left=r.left}catch(e){}
+  })().finally(()=>{b.fillP=null});
+  return b.fillP;
+}
+function bkHtml(){
+  const b=bk, back=`<button class="lnk qzback" data-qzback="1">← Nazaj na kvize</button>`;
+  if(b.loading)return `<div class="empty">Nalagam …</div>`;
+  if(b.err)return `<div class="ucard">${back}<p>${esc(b.err)}</p><button class="btn2" data-bk="${b.mode}">Poskusi znova</button></div>`;
+  if(b.mode==="stats")return bkStatsHtml(back);
+  if(b.mode==="saved")return bkSavedHtml(back);
+  return bkPlayHtml(back);
+}
+function bkOptsShow(x,c,pick){return qzOrder("b"+x.id,"",4).map((oi,pos)=>`<button class="qzo${oi===c?" ok":oi===pick?" bad":""}" disabled><b>${"ABCD"[pos]})</b>${esc(x.a[oi])}</button>`).join("")}
+function bkPlayHtml(back){
+  const b=bk, x=b.buf[0], retry=b.mode==="retry", r=b.res;
+  const head=`<div class="ucard qzhead">${back}<h2>${retry?"Ponovi napačne":"Neskončni kviz"}</h2>
+    <div class="psub">${retry?`${Math.min(b.i+1,b.total)}/${b.total} · pravilno odgovorjena vprašanja izginejo s seznama`:`V tej seji pravilno: <b class="qsc">${b.ok}</b> · napačno: ${b.bad}${b.left!=null?` · še ${b.left} novih`:""}`}</div></div>`;
+  if(!x){
+    const again=`<div class="bkrow"><button class="btn2" data-qzback="1">Nazaj na kvize</button></div>`;
+    if(retry)return head+`<div class="ucard"><h2>Ponovitev končana</h2><p>${b.total?`Pravilnih: ${b.ok}/${b.total}. Pravilno odgovorjena vprašanja so odstranjena s seznama napačnih.`:"Ni vprašanj za ponovitev."}</p><button class="go qzbig" data-bk="play">Nadaljuj z novimi vprašanji</button>${again}</div>`;
+    return head+`<div class="ucard"><h2>Rešil si vsa vprašanja</h2><p>Nova vprašanja pridejo jutri.</p>${b.bad||(bkStats&&bkStats.wrong)?`<button class="go qzbig" data-bk="retry">Ponovi napačne</button>`:""}${again}</div>`;
+  }
+  const opts=r?bkOptsShow(x,r.c,b.pick):qzOrder("b"+x.id,"",4).map((oi,pos)=>`<button class="qzo${b.pick===oi?" sel":""}" ${b.busy?"disabled":`data-bkpick="${oi}"`}><b>${"ABCD"[pos]})</b>${esc(x.a[oi])}</button>`).join("");
+  const src=r?qzSrcHtml(r.sources):"";
+  return head+`<div class="ucard qzi1"><div class="qzk2">${esc(x.area)}${x.kind==="case"?" · klinični primer":""}</div><div class="qzq">${esc(x.q)}</div>${opts}
+    ${r?`<div class="qzr">${r.ok?`<b class="ok">Pravilno.</b>`:`<b class="bad">Ni pravilno.</b>`} ${esc(r.e)}</div>
+    ${src?`<details class="qzsrc"><summary>Viri</summary><ul>${src}</ul></details>`:""}
+    <div class="bkrow"><button class="btn2" data-bksave="${x.id}" aria-pressed="${!!r.saved}">${r.saved?"★ Shranjeno":"☆ Shrani"}</button><button class="btn2" data-bkrep="${x.id}">Prijavi napako</button></div>
+    <button class="go qzbig" data-bknext="1">${retry&&b.buf.length<2?"Končaj":"Naslednje vprašanje"}</button>`:""}</div>`;
+}
+async function bkAnswer(oi){
+  const b=bk, x=b&&b.buf[0];if(!x||b.res||b.busy)return;
+  b.busy=true;b.pick=oi;renderPortal();
+  try{
+    const r=await rpc("bank_answer",{p_id:x.id,p_ans:oi,p_mode:b.mode==="retry"?"retry":"main",p_next:b.mode==="play"&&b.buf[1]?b.buf[1].id:null});
+    b.res=r;r.ok?b.ok++:b.bad++;bkStats=null;
+    if(b.mode==="play"){if(!r.retry&&b.left>0)b.left--;if(b.buf.length<4)bkFill(b)}
+  }catch(e){b.pick=null;toast(errText(e));if(/ne obstaja/i.test(e.message||""))b.buf.shift()}
+  b.busy=false;if(bk===b&&view==="portal"&&qzMode==="bank")renderPortal();
+}
+async function bkNext(){
+  const b=bk;if(!b||!b.res)return;
+  b.buf.shift();b.res=null;b.pick=null;b.i++;window.scrollTo(0,0);
+  if(b.mode==="play"&&!b.buf.length){b.loading=true;renderPortal();await bkFill(b);if(!b.buf.length)await bkFill(b);b.loading=false}
+  if(bk===b&&view==="portal"&&qzMode==="bank")renderPortal();
+}
+async function bkSave(id){
+  const r=bk&&bk.res;if(!r)return;const on=!r.saved;
+  try{await rpc("bank_save",{p_id:id,p_on:on});r.saved=on;bkStats=null;renderPortal();toast(on?"Vprašanje je shranjeno.":"Vprašanje ni več med shranjenimi.")}catch(e){toast(errText(e))}
+}
+async function bkUnsave(id){
+  try{await rpc("bank_save",{p_id:id,p_on:false});bkStats=null;if(bk&&bk.list)bk.list=bk.list.filter(x=>x.id!==id);renderPortal()}catch(e){toast(errText(e))}
+}
+async function bkReport(id){
+  const note=prompt("Kaj je narobe s tem vprašanjem? (neobvezno)\nVprašanje bo umaknjeno, dokler ga ne pregledamo.","");
+  if(note===null)return;
+  try{await rpc("bank_report",{p_id:id,p_note:note});bkStats=null;toast("Hvala! Vprašanje je umaknjeno do pregleda.");if(bk&&bk.res)bkNext()}catch(e){toast(errText(e))}
+}
+function bkSavedHtml(back){
+  const L=bk.list||[];
+  return `<div class="ucard qzhead">${back}<h2>Shranjena vprašanja</h2><div class="psub">${plural(L.length,BK_Q)}</div></div>`+
+    (L.length?L.map(x=>{const src=qzSrcHtml(x.sources);return `<div class="ucard qzi1"><div class="qzk2">${esc(x.area)}${x.kind==="case"?" · klinični primer":""}</div><div class="qzq">${esc(x.q)}</div>${bkOptsShow(x,x.c,null)}
+      <div class="qzr">${esc(x.e)}</div>${src?`<details class="qzsrc"><summary>Viri</summary><ul>${src}</ul></details>`:""}
+      <div class="psub qzpct">Prvi odgovor: ${x.ok?"pravilen":"napačen"}</div><div class="bkrow"><button class="btn2" data-bkunsave="${x.id}">Odstrani iz shranjenih</button></div></div>`}).join(""):`<div class="empty">Shranjenih vprašanj ni.</div>`);
+}
+function bkStatsHtml(back){
+  const s=bkStats;if(!s)return `<div class="empty">Nalagam …</div>`;
+  const rows=(s.per_area||[]).map(a=>{const p=pct(a.ok,a.n);return `<div class="bkst"><div class="bkst1"><span>${esc(a.area)}</span><span>${a.ok}/${a.n} · <b>${p} %</b></span></div><div class="bkbar"><i style="width:${p}%"></i></div></div>`}).join("");
+  return `<div class="ucard qzhead">${back}<h2>Statistika</h2><div class="qzscore"><b>${pct(s.correct,s.answered)} %</b><span>pravilnih odgovorov</span></div>
+    <div class="psub">Odgovoril si na ${plural(s.answered,BK_Q)}, pravilno na ${s.correct}. Šteje samo prvi odgovor na vsako vprašanje.</div>
+    <div class="psub qzpct">Še ${s.left} novih · ${s.wrong} za ponovitev · ${s.saved} shranjenih</div></div>
+    ${rows?`<div class="ucard"><h2>Po področjih</h2>${rows}</div>`:""}`;
 }
 
 /* pasica za registracijo na prvi strani */
@@ -1281,7 +1391,7 @@ async function renderMine(){
 }
 
 /* ---- prijave napak ---- */
-let rpPost=null, myRep=null, admRep=null;
+let rpPost=null, myRep=null, admRep=null, admBank=null;
 const RLABEL={open:"V preverjanju",fixed:"Popravljeno",rejected:"Ni napake"};
 function openReport(pid){
   rpPost=pid;const p=posts.find(x=>x.id===pid);
@@ -1324,16 +1434,18 @@ function adminLogout(){adminKey=null;isAdmin=false;ls.del("ou-skrbnik");view="fe
 async function renderReview(){
   const feed=$("#feed");
   if(!isAdmin){view="feed";render();return}
-  if(!admSugg||!admRep){feed.innerHTML=`<div class="empty">Nalagam predloge in prijave …</div>`;try{admSugg=await rpc("admin_suggestions",{p_key:adminKey})||[];admRep=await rpc("admin_reports",{p_key:adminKey})||[]}catch(e){feed.innerHTML=`<div class="empty">${esc(errText(e))}</div>`;return}if(view!=="review")return}
+  if(!admSugg||!admRep){feed.innerHTML=`<div class="empty">Nalagam predloge in prijave …</div>`;try{admSugg=await rpc("admin_suggestions",{p_key:adminKey})||[];admRep=await rpc("admin_reports",{p_key:adminKey})||[];admBank=await rpc("admin_bank_reports",{p_key:adminKey}).catch(()=>[])||[]}catch(e){feed.innerHTML=`<div class="empty">${esc(errText(e))}</div>`;return}if(view!=="review")return}
   const ro=admRep.filter(r=>r.status==="open");
   const oneR=r=>`<div class="box"><div class="st st-${r.status==="fixed"?"done":r.status==="rejected"?"declined":"review"}">${RLABEL[r.status]}</div><button class="lnkt" data-goto="${esc(r.post_id)}">${esc(postTitle(r.post_id))}</button><p>${esc(r.body)}</p><div class="om">${esc(r.author_name||"Brez imena")} · ${fmtWhen(r.created_at)}</div>${r.resolution?`<p class="om">Rešitev: ${esc(r.resolution)}</p>`:""}
     ${r.status==="open"?`<textarea class="note" data-note="r${r.id}" maxlength="1000" placeholder="Opomba (neobvezno)">${esc(admNote["r"+r.id]||"")}</textarea><div class="row"><button class="btn2 yes" data-rep="${r.id}" data-st="fixed">Popravljeno</button><button class="btn2" data-rep="${r.id}" data-st="rejected">Ni napake</button></div>`:`<div class="row"><button class="btn2" data-rep="${r.id}" data-st="open">Ponovno odpri</button></div>`}</div>`;
   const repHtml=`<h3 class="sec">Prijave napak${ro.length?` (${pl(ro.length,["odprta","odprti","odprte","odprtih"])})`:""}</h3>`+(admRep.length?admRep.slice(0,30).map(oneR).join(""):`<div class="empty">Ni prijav.</div>`);
+  const bko=(admBank||[]).filter(r=>r.status==="open"), BKL={open:"Odprta",fixed:"Popravljeno",removed:"Odstranjeno",dismissed:"Ni napake"};
+  const bankHtml=(admBank||[]).length?`<h3 class="sec">Prijave v banki vprašanj${bko.length?` (${pl(bko.length,["odprta","odprti","odprte","odprtih"])})`:""}</h3><p class="qznote">Vprašanje je do pregleda umaknjeno. Prijave obdela nočno opravilo Banka vprašanj.</p>`+admBank.slice(0,20).map(r=>`<div class="box"><div class="st st-${r.status==="open"?"review":r.status==="removed"?"declined":"done"}">${BKL[r.status]||esc(r.status)}</div><div class="om">${esc(r.area)} · ${fmtWhen(r.created_at)}</div><p><b>${esc(r.q)}</b></p><p class="om">Pravilni odgovor: ${esc(r.right)}</p>${r.note?`<p>${esc(r.note)}</p>`:""}${r.resolution?`<p class="om">Rešitev: ${esc(r.resolution)}</p>`:""}</div>`).join(""):"";
   const open=admSugg.filter(s=>s.status==="review"), rest=admSugg.filter(s=>s.status!=="review");
   const one=s=>`<div class="box"><div class="st st-${esc(s.status)}">${SLABEL[s.status]||esc(s.status)}</div><b>${esc(s.topic)}</b><div class="om">${esc(s.author_name||"Brez imena")} · ${fmtWhen(s.created_at)}</div>${s.details?`<p>${linkify(s.details)}</p>`:""}${(s.links||[]).length?`<ul>${s.links.map(l=>`<li>${linkify(l)}</li>`).join("")}</ul>`:""}${s.review_note?`<p class="om">Opomba: ${esc(s.review_note)}</p>`:""}${(s.files||[]).length?`<div class="atts">${s.status==="review"?`<p class="om">Ob odobritvi aplikacija iz prilog prebere besedilo (lahko traja minuto ali dve), da ga lahko uporabi opravilo.</p>`:""}${s.files.map(f=>`<button type="button" data-att="${esc(f.id)}">${f.mime==="application/pdf"?"PDF":"Slika"} ${f.n}: ${esc(f.name)}${f.has_text?" ✓":""}</button>`).join("")}</div>`:s.files_deleted?`<p class="om">Priloge so bile po obdelavi izbrisane.</p>`:""}
     ${s.status==="review"?`<textarea class="note" data-note="${s.id}" maxlength="500" placeholder="Opomba za predlagatelja (neobvezno)">${esc(admNote[s.id]||"")}</textarea><div class="row"><button class="btn2 yes" data-adm="${s.id}" data-st="approved">Odobri</button><button class="btn2" data-adm="${s.id}" data-st="declined">Zavrni</button></div>`:s.status!=="done"?`<div class="row"><button class="btn2" data-adm="${s.id}" data-st="review">Vrni v pregled</button></div>`:""}</div>`;
   feed.innerHTML=`<div class="box"><b>Pregled predlogov</b><p class="om">Odobrene teme in odprte prijave napak samodejno obdelata opravili ob naslednjih zagonih. Komentarje lahko skriješ z gumbom Skrij pod komentarjem.</p><div class="row"><button class="btn2" data-admreload="1">Osveži</button><button class="btn2" data-logout="1">Odjava skrbnika</button></div></div>`+
-    repHtml+(open.length?`<h3 class="sec">Predlogi tem: čaka na pregled (${open.length})</h3>`+open.map(one).join(""):`<div class="empty">Ni novih predlogov.</div>`)+
+    repHtml+bankHtml+(open.length?`<h3 class="sec">Predlogi tem: čaka na pregled (${open.length})</h3>`+open.map(one).join(""):`<div class="empty">Ni novih predlogov.</div>`)+
     (rest.length?`<h3 class="sec">Obdelani</h3>`+rest.map(one).join(""):"");
 }
 /* ---- branje besedila iz prilog (ob odobritvi; opravila vidijo samo besedilo) ---- */
@@ -1380,7 +1492,7 @@ document.addEventListener("click",async e=>{
   if(qzClick(t,d))return;
   if(d.reg){authLogin();return}
   if(d.regno){ls.set("ou-reg-later",Date.now()+14*24*3600*1000);render();return}
-  if(d.view){view=d.view;if(view==="portal"&&qzMode==="list")qzData=null;if(view==="mine"){mySugg=null;myRep=null}if(view==="review")admRep=null;if(view==="review")admSugg=null;window.scrollTo(0,0);render();return}
+  if(d.view){view=d.view;if(view==="portal"&&qzMode==="list")qzData=null;if(view==="mine"){mySugg=null;myRep=null}if(view==="review"){admRep=null;admBank=null}if(view==="review")admSugg=null;window.scrollTo(0,0);render();return}
   if(d.kind){kind=d.kind;render();return}
   if(d.area!==undefined){areaSel=d.area||null;render();return}
   if(d.tag){tag=d.tag;view=view==="saved"?"saved":"feed";window.scrollTo(0,0);render();return}
@@ -1408,7 +1520,7 @@ document.addEventListener("click",async e=>{
   if(t.id==="admopen"){e.preventDefault();if(isAdmin){view="review";admSugg=null;window.scrollTo(0,0);render();return}$("#admkey").value="";$("#admmsg").textContent="";openSheet("#admsheet");setTimeout(()=>$("#admkey").focus(),50);return}
   if(t.id==="admgo"){adminLogin();return}
   if(d.logout){adminLogout();return}
-  if(d.admreload){admSugg=null;admRep=null;renderReview();return}
+  if(d.admreload){admSugg=null;admRep=null;admBank=null;renderReview();return}
   if(d.rep){setRep(d.rep,d.st);return}
   if(d.report){openReport(d.report);return}
   if(t.id==="rpsend"){sendReport();return}
