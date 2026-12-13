@@ -94,5 +94,18 @@ Potek: sprožilec `quiz_on_change` ob statusu `queued` ali `review` pokliče edg
 
 Žetona API sprožilcev sta skrivnosti edge funkcij `KVIZ_IZDELAVA_TOKEN` in `KVIZ_PREGLED_TOKEN` (Supabase → Edge Functions → Secrets). Ustvari ju lastnik na claude.ai/code/routines (opravilo → Edit → Trigger → API → Generate token). Nikoli ju ne zapiši v repozitorij.
 
+## Banka vprašanj – neskončni kviz (od 13. 12. 2026)
+Skupna banka vprašanj za vse prijavljene. Tabele (RLS vklopljen, `anon`/`authenticated` brez neposrednega dostopa):
+- `bank_questions`: `id`, `kind` (`fact`|`case`), `area`, `q`, `a[4]`, `c` (0–3), `e`, `sources`, `status` (`active`|`reported`|`removed`), `quiz_id`/`quiz_n` (če je vprašanje iz navadnega kviza), `note`.
+- `bank_progress`: napredek uporabnika (`first_correct` = prvi odgovor, šteje v statistiko; `wrong_open` = na seznamu »Ponovi napačne«; `saved`).
+- `bank_state`: trenutno vprašanje uporabnika (nadaljevanje pri istem vprašanju).
+- `bank_reports`: prijave napak (`open`|`fixed`|`removed`|`dismissed`). Prijavljeno vprašanje se takoj umakne vsem (`status = reported`).
+
+RPC za prijavljene: `bank_next(p_exclude, p_n)` (do 10 neodgovorjenih vprašanj brez pravilnega odgovora, trenutno vprašanje je prvo; izloči odgovorjena in vprašanja iz kvizov, ki jih je uporabnik že reševal), `bank_answer(p_id, p_ans, 'main'|'retry', p_next)`, `bank_wrong()`, `bank_saved()`, `bank_save(p_id, p_on)`, `bank_stats()`, `bank_report(p_id, p_note)` (največ 10 na dan). Skrbnik: `admin_bank_reports(p_key)` (zavihek Pregled).
+
+Funkcije za opravilo (samo `postgres`): `app.bank_status()` (`need` = 25 ali toliko, da je aktivnih vsaj 100; `max_new_travma/roka/case`), `app.bank_add(p_questions, p_note)` (1–30 vprašanj, zavrne cel paket, če bi bila presežena omejitev), `app.bank_limits_msg()` (travma ≤ 3 %, roka ≤ 3 %, klinični primeri ≤ 5 % banke), `app.bank_import()` (uvoz vprašanj objavljenih kvizov, samo dokler so omejitve izpolnjene; sproži ga tudi sprožilec `bank_on_quiz` ob objavi kviza), `app.bank_reports_open()`, `app.bank_resolve(p_question_id, 'fixed'|'removed'|'dismissed', p_question, p_note)`.
+
+Banko vsako noč (2:37) dopolni opravilo **Banka vprašanj** (`opravila/banka-vprasanj.md`), ki najprej obdela prijave napak.
+
 ## Razširitve
 `pgcrypto`, `pg_net`, `pg_cron`.

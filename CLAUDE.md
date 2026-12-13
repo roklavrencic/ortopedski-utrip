@@ -18,7 +18,7 @@ Ortopedski utrip je izobraževalni ortopedski »feed« v slovenščini za specia
 | `manifest.webmanifest`, `icon-*.png` | Namestitev aplikacije na telefon. |
 | `docs/ZALEDJE.md` | Opis baze Supabase, RPC funkcij, obvestil in pravil dostopa. |
 | `supabase/functions/*/index.ts` | Izvorna koda edge funkcij za obvestila in zagon opravil za kvize (referenca, nameščene so na Supabase). |
-| `opravila/*.md` | Navodila petih samodejnih opravil. Ta datoteka je izvirnik; po spremembi jo prenesi v opravilo (glej »Samodejna opravila«). |
+| `opravila/*.md` | Navodila šestih samodejnih opravil. Ta datoteka je izvirnik; po spremembi jo prenesi v opravilo (glej »Samodejna opravila«). |
 
 ## Zlata pravila (ne krši jih)
 1. **Brez skrivnosti v repozitoriju.** Repozitorij je javen. Nikoli ne zapiši skrbniškega ključa, zasebnega VAPID ključa, `service_role` ključa ali gesel. V kodi je dovoljen samo *publishable* ključ Supabase (`sb_publishable_…`), ki je že v `index.html`, in javni VAPID ključ.
@@ -71,7 +71,7 @@ Pomembna polja v `data`:
 - `sw.js` obdela dogodka `push` in `notificationclick`. Povezava `#<id-objave>` odpre objavo, `?pregled=1` odpre skrbniški zavihek Pregled.
 
 ## Samodejna opravila
-Pet načrtovanih opravil na lastnikovem računu (Claude Code, vidna z orodji `list_triggers`, `get_trigger`, `update_trigger`):
+Šest načrtovanih opravil na lastnikovem računu (Claude Code, vidna z orodji `list_triggers`, `get_trigger`, `update_trigger`):
 | Opravilo | Ura (Ljubljana) | Navodila | ID |
 |---|---|---|---|
 | Jutranje raziskave (2 članka) | 5:52 | `opravila/jutranje-raziskave.md` | `trig_01XEDWcTN6Bd1BVAeygSENsg` |
@@ -79,6 +79,7 @@ Pet načrtovanih opravil na lastnikovem računu (Claude Code, vidna z orodji `li
 | Preverjanje objav (recheck, prijave) | 6:12, 11:12 in 15:12 | `opravila/preverjanje-objav.md` | `trig_01F8RJ4oza43xVQ21fJ6XcVG` |
 | Izdelava kvizov | brez urnika, sproži ga zahteva v aplikaciji (API) | `opravila/izdelava-kvizov.md` | `trig_01GuCBW5ky4uxKVaPKxMADHk` |
 | Pregled kvizov | brez urnika, sproži ga shranjen kviz (API) | `opravila/pregled-kvizov.md` | `trig_011gM5gEW3PwYFvV2BjYsSXT` |
+| Banka vprašanj (neskončni kviz) | 2:37 | `opravila/banka-vprasanj.md` | `trig_01HtVzH1Z6jhUQgfiCcFJTJd` |
 - Opravili za kvize sproži edge funkcija `kviz-sprozi` z žetonoma API (skrivnosti na Supabase, glej `docs/ZALEDJE.md` → Kvizi). Potrebujeta priključke Supabase, PubMed, Parallel_Search in Google Drive, ki jih lastnik doda na claude.ai.
 - Navodila spremeniš tako, da najprej popraviš datoteko v `opravila/`, nato celotno besedilo pošlješ z `update_trigger` (polje `prompt`). Datoteka in opravilo morata ostati enaka.
 - Opravil ne briši in ne ustvarjaj na novo: ta seja jim ne more dodeliti priključkov (Supabase, PubMed, Parallel_Search), zato bi novo opravilo ostalo brez njih. Priključke ureja lastnik na claude.ai. Strava je priključena skupno za vsa lastnikova opravila in je ni mogoče izključiti samo pri teh treh; opravila je ne uporabljajo, zato jo pusti.
@@ -99,3 +100,4 @@ Pet načrtovanih opravil na lastnikovem računu (Claude Code, vidna z orodji `li
 - Prijava z Google računom (od 9. 12. 2026, neobvezna): prijavljeni vidijo zavihek »Interaktivni zavihek« (do 13. 12. 2026 »Portal«), katerega vsebino lastnik določi postopoma. Gumb za prijavo je desno zgoraj (ikona osebe). Prijava skrbnika s ključem je od takrat v istem oknu (povezava »Prijava skrbnika«), ne več z ikono ključavnice. Podrobnosti v `docs/ZALEDJE.md`.
 - Razdelek »Zate« v aplikaciji (od 7. 12. 2026) predlaga do 3 objave zadnjih 21 dni, podobne objavam, ki jih je bralec na tej napravi všečkal ali shranil. Upošteva samo podrobnejše oznake, oznake področij (`FY_SKIP`) prezre. Deluje samo v brskalniku, brez sprememb baze.
 - Kvizi v Interaktivnem zavihku (od 11. 12. 2026): prijavljeni izdelajo kviz (naslov, teme, 5–30 vprašanj v slogu specialističnega izpita, klinični primeri ≤ 25 %), ki ga AI pripravi in še enkrat pregleda (2 opravili), nato je javen vsem prijavljenim. Omejitev: 3 zahteve na uporabnika in 5 za vse na dan. Vsak kviz se reši enkrat, rezultat in razlage ostanejo na voljo, »Ponovi napačne« je samo vaja v brskalniku. Avtor dobi obvestilo, ko je kviz pripravljen. Na prvi strani je za neprijavljene pasica za prijavo. Od 13. 12. 2026: snov za vprašanja iz celotne literature (iz snovi objav največ ~20 %), vprašanja se ne ponavljajo z drugimi kvizi, pri 3 ali več temah z vključeno travmo je travmatologije največ 10 %.
+- Neskončni kviz (od 13. 12. 2026): skupna banka vprašanj v Interaktivnem zavihku. Vsako noč opravilo doda 25 vprašanj (oziroma toliko, da jih je vsaj 100). Omejitve banke: travma ≤ 3 %, roka ≤ 3 %, klinični primeri ≤ 5 %, brez zgodovine, ostala področja enakomerno. V banko gredo tudi vprašanja objavljenih kvizov, kolikor dopuščajo omejitve. Uporabnik vsako vprašanje dobi enkrat (preskoka ni), po odgovoru vidi razlago in vire, nadaljuje pri istem vprašanju. »Ponovi napačne« (pravilno odgovorjena izginejo), »Shrani vprašanje«, statistika skupaj in po področjih (šteje prvi odgovor). »Prijavi napako« vprašanje takoj umakne vsem; prijave obdela nočno opravilo, vidne so v zavihku Pregled. Besedila so v moški obliki (lastnikova odločitev). Podrobnosti v `docs/ZALEDJE.md`.
