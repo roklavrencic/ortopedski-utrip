@@ -86,7 +86,7 @@ Tabele (RLS vklopljen, `anon` in `authenticated` nimata neposrednega dostopa, vs
 
 RPC za prijavljene (`authenticated`): `quiz_request(p_title,p_areas,p_n)`, `quiz_list()`, `quiz_get(p_id)` (brez `c`/`e`/virov, dokler uporabnik kviza ne reši), `quiz_submit(p_id,p_answers)`, `link_push_sub(p_endpoint)`.
 
-Funkcije za opravili (samo `postgres`): `app.quiz_claim('queued'|'review')`, `app.quiz_save(p_id,p_questions,'review'|'published',p_note)` (preveri obliko: 4 odgovori, viri https brez Drive, klinični primeri ≤ 25 %), `app.quiz_reject(p_id,p_reason,'rejected'|'failed')`, `app.quiz_areas()`, `app.quiz_limits()`.
+Funkcije za opravili (samo `postgres`): `app.quiz_claim('queued'|'review')`, `app.quiz_save(p_id,p_questions,'review'|'published',p_note)` (preveri obliko: 4 odgovori, viri https brez Drive, klinični primeri ≤ 25 %, pri 3 ali več temah z vključeno travmo največ 10 % vprašanj z `area = travma`), `app.quiz_reject(p_id,p_reason,'rejected'|'failed')`, `app.quiz_areas()`, `app.quiz_limits()`.
 
 Samo `service_role`: `quiz_fire_claim(p_kind)` (označi en čakajoči kviz kot sprožen), `quiz_push_claim(p_id)` (enkratno obvestilo avtorju, ključ `kviz-<id>` v `push_log`).
 
