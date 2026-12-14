@@ -28,7 +28,7 @@ Vprašanja bodo reševali specializanti ortopedije, zato mora biti vsak odgovor 
 4. OBLIKA VPRAŠANJ
 - Slog: kot na specialističnem izpitu iz ortopedije. Pomembna znanja za prakso in izpit (diagnostika, klasifikacije, indikacije, zdravljenje, zapleti, anatomija, mejne vrednosti), ne obrobne podrobnosti, imena avtorjev ali letnice.
 - kind "fact" je kratko vprašanje o znanju; kind "case" je kratek klinični primer (2–4 povedi) z vprašanjem o odločitvi.
-- Vsako vprašanje ima NATANKO 4 odgovore in natanko enega nedvomno pravilnega. Napačni odgovori so verjetni, a v virih jasno napačni. Brez »vse našteto«, »nič od naštetega«, dvojnih zanikanj in zvijač. Odgovori naj bodo podobno dolgi. Pravilni odgovor razporedi naključno med mesta 0–3 (c je indeks pravilnega odgovora, od 0).
+- Vsako vprašanje ima NATANKO 4 odgovore in natanko enega nedvomno pravilnega. Napačni odgovori so verjetni, a v virih jasno napačni. Brez »vse našteto«, »nič od naštetega«, dvojnih zanikanj in zvijač. Odgovori naj bodo podobno dolgi. PRAVILNI ODGOVOR NE SME BITI SISTEMATIČNO NAJDALJŠI (ali najbolj natančen, z največ podrobnostmi): v vsaj dveh tretjinah vprašanj naj bo vsaj en napačni odgovor enako dolg ali daljši od pravilnega. Če je pravilni odgovor daljši, ga skrajšaj ali podaljšaj napačne, ne da bi bili zato manj verjetni. Pravilni odgovor razporedi naključno med mesta 0–3 (c je indeks pravilnega odgovora, od 0).
 - "q": do približno 40 besed (pri kliničnem primeru do 80); vsak odgovor do približno 12 besed.
 - "e" (razlaga): 1–3 povedi, zakaj je pravilni odgovor pravilen in po potrebi, zakaj je najbolj verjeten napačni odgovor napačen.
 - "sources": 1–3 viri [{"label": "kratek opis vira", "url": "https://…"}], iz katerih izhaja podatek tega vprašanja.
@@ -36,7 +36,7 @@ Vprašanja bodo reševali specializanti ortopedije, zato mora biti vsak odgovor 
 - Brez slik in brez podatkov, po katerih bi lahko prepoznali bolnika.
 
 5. NEODVISEN PREGLED PRED SHRANJEVANJEM
-- Ko je paket sestavljen, vsako vprašanje še enkrat preveri, kot da ga je napisal nekdo drug: odpri navedene vire in preveri, da res podpirajo pravilni odgovor in razlago; da je natanko en odgovor pravilen in c kaže nanj; da so kratice razložene; da ni ponovitve z banko; da so upoštevane omejitve iz točke 2.
+- Ko je paket sestavljen, vsako vprašanje še enkrat preveri, kot da ga je napisal nekdo drug: odpri navedene vire in preveri, da res podpirajo pravilni odgovor in razlago; da je natanko en odgovor pravilen in c kaže nanj; da pravilni odgovor ni sistematično najdaljši (preštej, pri koliko vprašanjih paketa je najdaljši; največ približno tretjina); da so kratice razložene; da ni ponovitve z banko; da so upoštevane omejitve iz točke 2.
 - Napačno ali nejasno vprašanje popravi ali ga izpusti in nadomesti z novim, preverjenim.
 - Paket shrani s točko 6.3. Funkcija preveri obliko in omejitve banke in javi napako, če kaj ni prav (takrat paket ni shranjen); napako popravi in shrani znova.
 - Če zaradi pomanjkanja preverljivih virov ne dosežeš števila need, shrani toliko, kolikor si jih zanesljivo pripravil.

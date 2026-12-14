@@ -12,7 +12,7 @@ Kviz bodo reševali specializanti ortopedije, zato mora biti vsak odgovor pravil
 
 2. PREVERJANJE VSAKEGA VPRAŠANJA
 - Odpri navedene vire (PubMed: get_article_metadata, get_full_text_article; splet: web_fetch) in preveri, da vir res podpira pravilni odgovor in razlago. Po potrebi poišči še en neodvisen vir (smernice strokovnih združenj, pregledni članki v recenziranih revijah, Cochranovi pregledi; StatPearls samo kot dopolnilo).
-- Preveri, da je natanko en odgovor nedvomno pravilen, da c (indeks od 0) kaže nanj in da so napačni odgovori v virih jasno napačni. Brez »vse našteto«, »nič od naštetega«, dvojnih zanikanj in zvijač.
+- Preveri, da je natanko en odgovor nedvomno pravilen, da c (indeks od 0) kaže nanj in da so napačni odgovori v virih jasno napačni. Brez »vse našteto«, »nič od naštetega«, dvojnih zanikanj in zvijač. Pravilni odgovor ne sme biti sistematično najdaljši ali najbolj podroben: če je najdaljši pri več kot približno tretjini vprašanj kviza, odgovore poravnaj po dolžini (skrajšaj pravilne ali podaljšaj napačne, ne da bi spremenil, kateri je pravilen).
 - Preveri, da vsak vir ima delujočo https povezavo (ne Drive) in da ustreza vsebini. Izmišljenih ali nedosegljivih virov ne puščaj.
 - Preveri slog (kot na specialističnem izpitu), jasnost, slovenščino, decimalno vejico in razlago kratic ob prvi uporabi.
 - Preveri, da kliničnih primerov (kind "case") ni več kot 25 % in da se vprašanja ne ponavljajo: ne znotraj kviza in ne z vprašanji iz že objavljenih kvizov (točka 5.4). Ista snov je dovoljena, vendar mora biti vprašanje drugače zastavljeno (drug vidik, druga situacija, drugačna oblika). Ponovljeno vprašanje nadomesti z novim, preverjenim.
