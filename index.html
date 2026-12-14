@@ -473,9 +473,9 @@ article{box-shadow:0 1px 2px rgba(15,30,45,.06),0 8px 22px rgba(15,30,45,.07)}
     <button class="admbtn userbtn" id="useropen" aria-label="Prijava z Googlom" title="Prijava z Googlom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
     <button class="admbtn" id="admopen" aria-label="Prijava skrbnika" title="Prijava skrbnika"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
     <div class="tabs" role="tablist">
-      <button class="tab" role="tab" aria-selected="true" data-view="feed">Novo</button>
+      <button class="tab" role="tab" aria-selected="true" data-view="feed">Objave</button>
       <button class="tab" role="tab" aria-selected="false" data-view="saved" id="mytab">Moje</button>
-      <button class="tab" role="tab" aria-selected="false" data-view="portal" id="portaltab" hidden>Interaktivni zavihek</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="portal" id="portaltab">Interaktivni zavihek</button>
       <button class="tab" role="tab" aria-selected="false" data-view="review" id="reviewtab" hidden>Pregled</button>
     </div>
   </div>
@@ -703,7 +703,6 @@ function userUI(){
   if(user){b.innerHTML=avatarHtml();b.classList.add("on");b.setAttribute("aria-label","Moj račun: "+userName())}
   else{b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';b.classList.remove("on");b.setAttribute("aria-label","Prijava z Googlom")}
   b.title=b.getAttribute("aria-label");
-  $("#portaltab").hidden=!user;
 }
 function openUserSheet(){
   const f=$("#uform");
@@ -745,7 +744,10 @@ function qzCanMake(q){return q&&q.me<q.lim_user&&q.all<q.lim_all}
 
 function renderPortal(){
   const feed=$("#feed");
-  if(!user){view="feed";render();return}
+  if(!user){feed.innerHTML=`<div class="ucard"><h2>Kvizi za prijavljene</h2>
+    <p>Ko se prijaviš z Google računom, lahko tukaj rešuješ kvize kolegov, izdelaš svoj kviz in se preizkusiš v neskončnem kvizu.</p>
+    <button class="go qzbig" data-reg="1">Prijava z Googlom</button>
+    <p class="qznote">Prijava je neobvezna. Objave lahko bereš tudi brez nje.</p></div>`;return}
   if(qzMode==="make"){feed.innerHTML=qzMakeHtml();return}
   if(qzMode==="bank"){if(bk){feed.innerHTML=bkHtml();return}qzMode="list"}
   if(qzMode==="solve"||qzMode==="result"){feed.innerHTML=qzCur&&qzCur.loading?`<div class="empty">Nalagam kviz …</div>`:(qzMode==="solve"?qzSolveHtml():qzResultHtml());return}
