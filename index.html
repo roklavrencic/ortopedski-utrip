@@ -208,6 +208,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .hook{font:600 .95rem/1.35 "Instrument Sans",sans-serif;color:var(--accent);margin:0 0 4px}
 .basis{display:inline-block;font-size:.75rem;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 8px;margin:0 0 8px}
 .notice{border-left:3px solid var(--fact);background:color-mix(in srgb, var(--fact) 12%, transparent);padding:8px 12px;border-radius:0 6px 6px 0;font-size:.9rem;margin-bottom:10px}
+.subtabs{display:flex;gap:8px;max-width:640px;margin:0 auto;padding:10px 16px 0}.subtabs[hidden]{display:none}.subtabs .chip{min-height:36px}
 .search{max-width:640px;margin:0 auto;padding:10px 16px 0}
 .search input{width:100%;border:1px solid var(--line);border-radius:999px;padding:9px 14px;font:400 1rem "Instrument Sans",sans-serif;background:var(--bg);color:var(--ink)}
 .focusbar{margin:0 16px 12px;background:var(--accent-soft);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:.92rem;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
@@ -406,6 +407,7 @@ article{margin-bottom:16px}
 .qzsubmit{margin:0 16px 24px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.88rem;color:var(--muted)}
 .qzscore{display:flex;align-items:baseline;gap:10px;margin:6px 0}.qzscore b{font:700 2rem "Instrument Sans",sans-serif;color:var(--accent)}.qzscore span{font-size:1.1rem;color:var(--muted)}
 .qzpct{margin-top:6px}
+.ucard h2.bkh{font:800 1.5rem Manrope,"Instrument Sans",system-ui,sans-serif;letter-spacing:.04em;color:var(--accent);margin:0 0 2px}
 .bkrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.bkrow .btn2{margin:0}
 .bkst{margin:10px 0}.bkst1{display:flex;justify-content:space-between;gap:8px;font-size:.92rem}
 .bkbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px}.bkbar i{display:block;height:100%;background:var(--news)}
@@ -472,12 +474,12 @@ article{box-shadow:0 1px 2px rgba(15,30,45,.06),0 8px 22px rgba(15,30,45,.07)}
     <button class="admbtn" id="admopen" aria-label="Prijava skrbnika" title="Prijava skrbnika"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" aria-selected="true" data-view="feed">Novo</button>
-      <button class="tab" role="tab" aria-selected="false" data-view="saved">Shranjeno</button>
-      <button class="tab" role="tab" aria-selected="false" data-view="mine">Moje teme</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="saved" id="mytab">Moje</button>
       <button class="tab" role="tab" aria-selected="false" data-view="portal" id="portaltab" hidden>Interaktivni zavihek</button>
       <button class="tab" role="tab" aria-selected="false" data-view="review" id="reviewtab" hidden>Pregled</button>
     </div>
   </div>
+  <div class="subtabs" id="mysub" hidden><button class="chip" data-view="saved">Shranjeno</button><button class="chip" data-view="mine">Moje teme</button></div>
   <div class="search" id="searchbox"><input type="search" id="q" placeholder="Išči, npr. koleno, ACL, zlom kolka …" aria-label="Iskanje po objavah" autocomplete="off"></div>
   <div class="chips" id="chips"></div>
 </header>
@@ -518,7 +520,7 @@ article{box-shadow:0 1px 2px rgba(15,30,45,.06),0 8px 22px rgba(15,30,45,.07)}
     </div>
     <div class="form" id="sgdone" hidden>
       <p><b>Hvala, predlog je oddan.</b></p>
-      <p class="om">Skrbnik ga bo pregledal. Stanje vidiš v zavihku Moje teme.</p>
+      <p class="om">Skrbnik ga bo pregledal. Stanje vidiš v zavihku Moje → Moje teme.</p>
       <p class="om" id="sgdonenote"></p>
       <div class="row"><button class="go" id="sgmine">Odpri Moje teme</button><button class="btn2" data-close="1">Zapri</button></div>
     </div>
@@ -541,7 +543,7 @@ article{box-shadow:0 1px 2px rgba(15,30,45,.06),0 8px 22px rgba(15,30,45,.07)}
     <div class="form" id="rpform">
       <label>Kaj je narobe? *<textarea id="rpbody" maxlength="1000" placeholder="npr. Podatek 27 % ni pravilen, v izvirniku piše 17 %."></textarea></label>
       <label>Tvoje ime (neobvezno)<input id="rpname" maxlength="40" autocomplete="name"></label>
-      <div class="ainote">Prijavo ob naslednjem pregledu preveri umetna inteligenca v izvirnih virih. Če je napaka potrjena, se objava popravi. Stanje prijave vidiš v zavihku Moje teme.</div>
+      <div class="ainote">Prijavo ob naslednjem pregledu preveri umetna inteligenca v izvirnih virih. Če je napaka potrjena, se objava popravi. Stanje prijave vidiš v zavihku Moje → Moje teme.</div>
       <div class="msg" id="rpmsg" role="alert"></div>
       <button class="go" id="rpsend">Pošlji prijavo</button>
     </div>
@@ -883,8 +885,8 @@ const BK_Q=["vprašanje","vprašanji","vprašanja","vprašanj"];
 function bkCardHtml(){
   const s=bkStats;if(!s)return "";
   const st=s.answered>0;
-  return `<div class="ucard"><div class="qzk2">Neskončni kviz</div><h2>Banka vprašanj</h2>
-    <p>Vprašanja iz skupne banke, ki se vsako noč dopolni. Rešuješ jih eno za drugim, kolikor dolgo želiš, in po vsakem odgovoru vidiš razlago in vire.</p>
+  return `<div class="ucard"><h2 class="bkh">NESKONČNI KVIZ</h2>
+    <p>Začni in rešuj, dokler želiš.</p>
     <div class="psub">${st?`Odgovoril si na ${plural(s.answered,BK_Q)} (${pct(s.correct,s.answered)} % pravilnih) · `:""}${s.left?`še ${s.left} novih`:"trenutno ni novih vprašanj"}</div>
     <button class="go qzbig" data-bk="play">${st?"Nadaljuj":"Začni"}</button>
     ${s.wrong||s.saved||st?`<div class="bkrow">${s.wrong?`<button class="btn2" data-bk="retry">Ponovi napačne (${s.wrong})</button>`:""}${s.saved?`<button class="btn2" data-bk="saved">Shranjena (${s.saved})</button>`:""}${st?`<button class="btn2" data-bk="stats">Statistika</button>`:""}</div>`:""}</div>`;
@@ -1254,7 +1256,8 @@ function card(p){
   </article>`;
 }
 function render(){
-  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.view===view)));
+  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.view===view||(t.id==="mytab"&&view==="mine"))));
+  $("#mysub").hidden=!(view==="saved"||view==="mine");$("#mysub").querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===view)));
   $("#reviewtab").hidden=!isAdmin;
   userUI();
   $("#ortolink").classList.toggle("on",isAdmin);
