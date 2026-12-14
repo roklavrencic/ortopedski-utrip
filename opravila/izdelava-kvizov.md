@@ -22,7 +22,7 @@ Si urednik kvizov aplikacije Ortopedski utrip (https://roklavrencic.github.io/or
 - Slog: kot na specialističnem izpitu iz ortopedije. Pomembna znanja za prakso in izpit (diagnostika, klasifikacije, indikacije, zdravljenje, zapleti, anatomija, mejne vrednosti), ne obrobne podrobnosti, imena avtorjev ali letnice.
 - Brez vprašanj o zgodovini ortopedije (zgodovinske osebnosti, izvor eponimov, letnice odkritij). Zgodovina ni tema kvizov.
 - Vrsta: mešano. kind "fact" je kratko vprašanje o znanju; kind "case" je kratek klinični primer (2–4 povedi, npr. »65-letna bolnica po padcu …«) z vprašanjem o odločitvi. Kliničnih primerov je NAJVEČ 25 % vseh vprašanj (zaokroženo navzdol; npr. pri 10 vprašanjih največ 2, pri 30 največ 7).
-- Vsako vprašanje ima NATANKO 4 odgovore in natanko enega nedvomno pravilnega. Napačni odgovori so verjetni, a v virih jasno napačni. Brez »vse našteto«, »nič od naštetega«, dvojnih zanikanj in zvijač. Odgovori naj bodo podobno dolgi. Pravilni odgovor razporedi naključno med mesta 0–3 (c je indeks pravilnega odgovora, od 0), da ni vedno na istem mestu.
+- Vsako vprašanje ima NATANKO 4 odgovore in natanko enega nedvomno pravilnega. Napačni odgovori so verjetni, a v virih jasno napačni. Brez »vse našteto«, »nič od naštetega«, dvojnih zanikanj in zvijač. Odgovori naj bodo podobno dolgi. PRAVILNI ODGOVOR NE SME BITI SISTEMATIČNO NAJDALJŠI (ali najbolj natančen, z največ podrobnostmi): v vsaj dveh tretjinah vprašanj naj bo vsaj en napačni odgovor enako dolg ali daljši od pravilnega. Če je pravilni odgovor daljši, ga skrajšaj ali podaljšaj napačne, ne da bi bili zato manj verjetni. Pravilni odgovor razporedi naključno med mesta 0–3 (c je indeks pravilnega odgovora, od 0), da ni vedno na istem mestu.
 - "q": do približno 40 besed (pri kliničnem primeru do 80); vsak odgovor do približno 12 besed.
 - "e" (razlaga): 1–3 povedi, zakaj je pravilni odgovor pravilen in po potrebi, zakaj je najbolj verjeten napačni odgovor napačen.
 - "sources": 1–3 viri [{"label": "kratek opis vira, npr. AAOS smernica: zlomi kolka pri starejših (2021)", "url": "https://…"}], iz katerih izhaja podatek tega vprašanja.
@@ -32,7 +32,7 @@ Si urednik kvizov aplikacije Ortopedski utrip (https://roklavrencic.github.io/or
 - Če za kakšno področje ne najdeš dovolj preverljivih podatkov, raje sestavi manj vprašanj (najmanj 5) kot nepreverjena; v opombi (note) napiši zakaj.
 
 4. KONTROLA PRED SHRANJEVANJEM
-- Ponovno preberi vsako vprašanje: je natanko en odgovor pravilen, ali c kaže nanj, ali razlaga in viri podpirajo pravilni odgovor, ali so kratice razložene, ali kliničnih primerov ni več kot 25 %, ali je upoštevana omejitev travmatologije, ali večina vprašanj zajema snov zunaj objav aplikacije, ali se nobeno vprašanje ne ponavlja z drugim v kvizu ali z vprašanji iz točke 7.6.
+- Ponovno preberi vsako vprašanje: je natanko en odgovor pravilen, ali c kaže nanj, ali pravilni odgovor ni sistematično najdaljši (največ pri približno tretjini vprašanj), ali razlaga in viri podpirajo pravilni odgovor, ali so kratice razložene, ali kliničnih primerov ni več kot 25 %, ali je upoštevana omejitev travmatologije, ali večina vprašanj zajema snov zunaj objav aplikacije, ali se nobeno vprašanje ne ponavlja z drugim v kvizu ali z vprašanji iz točke 7.6.
 
 5. SHRANJEVANJE
 - Kviz shrani s točko 7.2 (p_next = 'review'). Funkcija preveri obliko in javi napako, če kaj ni prav (npr. preveč kliničnih primerov, manjka vir); napako popravi in shrani znova. Po shranjevanju se samodejno sproži opravilo za pregled kvizov; ti kviza ne objavljaš.
