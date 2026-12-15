@@ -504,6 +504,7 @@ article{transition:box-shadow .2s}
 .dayq .qzo.ok{background:rgba(95,209,154,.2);border-color:#5FD19A}.dayq .qzo.ok b{background:#5FD19A;color:#0B2A20}.dayq .qzo.ok::after{color:#7FE0AE}
 .dayq .qzo.bad{background:rgba(240,140,140,.18);border-color:#F08C8C}.dayq .qzo.bad b{background:#F08C8C;color:#3A1010}.dayq .qzo.bad::after{color:#F5A3A3}
 .dayq .qzr{color:#DDEFEA;border-left-color:#5FD19A}.dayq .qzr:has(b.bad){border-left-color:#F08C8C}.dayq .qzr b.ok{color:#7FE0AE}.dayq .qzr b.bad{color:#F5A3A3}
+.dayq .qzsrc summary,.dayq .qzsrc a{color:#7FD6CB}.dayq .qzsrc{color:#DDEFEA}.dayo+.dayo{margin-left:14px}
 .dayo{background:none;border:0;padding:8px 0 0;color:#7FD6CB;font:600 .9rem "Instrument Sans",sans-serif;cursor:pointer;min-height:36px}
 .dayf{background:rgba(240,162,108,.14);border-radius:14px;padding:10px 12px}
 .dayfk{display:block;font:700 .78rem "Instrument Sans",sans-serif;color:#F0A26C;margin-bottom:2px}
@@ -754,7 +755,7 @@ async function authLogin(){
 async function authLogout(){
   const at=session&&session.access_token;saveSession(null);
   if(at)fetch(AUTH+"/logout",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+at}}).catch(()=>{});
-  qzData=null;qzCur=null;qzMode="list";qzMake=null;qzPractice=null;bk=null;bkStats=null;
+  qzData=null;qzCur=null;qzMode="list";qzMake=null;qzPractice=null;bk=null;bkStats=null;dq=null;
   if(view==="portal"||view==="review")view="feed";closeSheets();render();checkAdmin();toast("Odjavljen si.");
 }
 async function authDelete(){
@@ -931,6 +932,9 @@ function qzPracticeHtml(){
 
 /* dogodki portala (klici iz glavnega poslušalca klikov) */
 function qzClick(t,d){
+  if(d.dqpick!==undefined){dqAnswer(+d.dqpick);return true}
+  if(d.dqgo){view="portal";qzMode="list";bk=null;qzData=null;window.scrollTo(0,0);render();return true}
+  if(d.dqrep){dqReport(+d.dqrep);return true}
   if(d.bk){bkOpen(d.bk);return true}
   if(d.bkpick!==undefined){bkAnswer(+d.bkpick);return true}
   if(d.bknext){bkNext();return true}
@@ -1248,13 +1252,54 @@ function dayHtml(all,withFact){
     head=pl(td.length,["nova objava","novi objavi","nove objave","novih objav"]);
     chips=[art?pl(art,["članek","članka","članki","člankov"]):"",top?pl(top,["učna tema","učni temi","učne teme","učnih tem"]):"",oth?pl(oth,["druga objava","drugi objavi","druge objave","drugih objav"]):""].filter(Boolean);
   }
-  const qp=dayPick(all);
-  const q=qp?`<div class="dayq"><span class="dayqk">Vprašanje dneva · ${esc(areaOf(qp)[1])}</span>${qzItem(qp,qp.quiz[0],0,1)}<button class="dayo" data-fy="${esc(qp.id)}">Preberi objavo ›</button></div>`:"";
+  const bq=session&&dq&&dq.st!=="none"&&dq.st!=="err";
+  const qp=bq?null:dayPick(all);
+  const q=bq?dqHtml():qp?`<div class="dayq"><span class="dayqk">Vprašanje dneva · ${esc(areaOf(qp)[1])}</span>${qzItem(qp,qp.quiz[0],0,1)}<button class="dayo" data-fy="${esc(qp.id)}">Preberi objavo ›</button></div>`:"";
   const f=withFact?all.filter(p=>p.kind==="fact").sort((a,b)=>b.sortKey-a.sortKey)[0]:null;
   const fs=f?srcOf(f)[0]:null;
   const fx=f?`<div class="dayf"><span class="dayfk">${localDay(f.publishedAt)===t?"Zanimivost dneva":"Zanimivost"}</span><p>${esc(sumOf(f)||f.text)}</p>${fs?`<a href="${esc(fs.url)}" target="_blank" rel="noopener">Vir: ${esc(fs.label)}</a>`:""}</div>`:"";
   return `<section class="day" aria-label="Danes"><div class="dayh"><span class="dayk">Danes · ${WDAY[d.getDay()]}, ${d.getDate()}. ${d.getMonth()+1}.</span><b>${head}</b>${chips.length?`<div class="tdc">${chips.map(c=>`<span>${esc(c)}</span>`).join("")}</div>`:""}</div>${q}${fx}</section>`;
 }
+
+/* ---- Vprašanje na prvi strani iz banke neskončnega kviza (samo prijavljeni) ----
+   Neodgovorjeno vprašanje ostane (bank_state.current_id), odgovorjeno se ob naslednjem
+   odprtju aplikacije zamenja z novim. Napačno odgovorjeno gre med »Ponovi napačne«. */
+let dq=null, dqHidden=0;
+function dqLoad(){
+  if(!session)return;
+  const me=dq={st:"load"};
+  rpc("bank_next",{p_exclude:[],p_n:1}).then(r=>{if(dq!==me)return;const x=((r&&r.items)||[])[0];me.st=x?"ok":"none";me.x=x})
+    .catch(()=>{if(dq===me)me.st="err"}).finally(()=>{if(dq===me&&view==="feed")render()});
+}
+function dqHtml(){
+  const b=dq, x=b.x;
+  if(b.st==="load"||!x)return `<div class="dayq"><span class="dayqk">Vprašanje zate</span><div class="qzq">Nalagam vprašanje …</div></div>`;
+  const r=b.res, ord=qzOrder("b"+x.id,"",4), ar=String(x.area||""), al=ar?ar[0].toUpperCase()+ar.slice(1):"";
+  const opts=r?bkOptsShow(x,r.c,b.pick):ord.map((oi,pos)=>`<button class="qzo${b.pick===oi?" sel":""}" ${b.busy?"disabled":`data-dqpick="${oi}"`}><b>${"ABCD"[pos]}</b>${esc(x.a[oi])}</button>`).join("");
+  const res=r?`<div class="qzr">${r.ok?`<b class="ok">Pravilno.</b>`:`<b class="bad">Ni pravilno.</b> Pravilni odgovor je ${"ABCD"[ord.indexOf(r.c)]}.`} ${esc(r.e)}${r.ok?"":" Vprašanje te čaka med napačnimi v neskončnem kvizu."}</div>`:"";
+  const src=r?qzSrcHtml(r.sources):"";
+  return `<div class="dayq"><span class="dayqk">Vprašanje zate${al?" · "+esc(al):""}${x.kind==="case"?" · klinični primer":""}</span><div class="qzq">${esc(x.q)}</div>${opts}${res}
+    ${src?`<details class="qzsrc"><summary>Viri</summary><ul>${src}</ul></details>`:""}
+    <button class="dayo" data-dqgo="1">Neskončni kviz ›</button>${r?` <button class="dayo" data-dqrep="${x.id}">Prijavi napako</button>`:""}</div>`;
+}
+async function dqAnswer(oi){
+  const b=dq;if(!b||!b.x||b.res||b.busy)return;
+  b.busy=true;b.pick=oi;render();
+  try{
+    b.res=await rpc("bank_answer",{p_id:b.x.id,p_ans:oi,p_mode:"main",p_next:null});
+    bkStats=null;if(bk){bk=null;if(qzMode==="bank")qzMode="list"}
+  }catch(e){b.pick=null;if(/ne obstaja/i.test(e.message||""))dqLoad();else toast(errText(e))}
+  b.busy=false;if(dq===b&&view==="feed")render();
+}
+async function dqReport(id){
+  const note=prompt("Kaj je narobe s tem vprašanjem? (neobvezno)\nVprašanje bo umaknjeno, dokler ga ne pregledamo.","");
+  if(note===null)return;
+  try{await rpc("bank_report",{p_id:id,p_note:note});bkStats=null;toast("Hvala! Vprašanje je umaknjeno do pregleda.");dqLoad();render()}catch(e){toast(errText(e))}
+}
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="hidden"){dqHidden=Date.now();return}
+  if(dq&&dq.res&&dqHidden&&Date.now()-dqHidden>5*60*1000){dqLoad();if(view==="feed")render()}
+});
 
 /* ---- Zate: objave, podobne všečkanim in shranjenim na tej napravi ---- */
 const FY_SKIP=new Set(["koleno","kolk","rama","hrbtenica","roka","stopalo","travma","otroška ortopedija","tumorji","okužbe","artroplastika","komolec","osnovne znanosti","smernice"]);
@@ -1365,6 +1410,7 @@ function card(p){
   </article>`;
 }
 function render(){
+  if(view==="feed"&&session&&!dq)dqLoad();
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.view===view||(t.id==="mytab"&&view==="mine"))));
   $("#mysub").hidden=!(view==="saved"||view==="mine");$("#mysub").querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===view)));
   $("#reviewtab").hidden=!isAdmin;
