@@ -4,7 +4,7 @@ Teme bodo brali specializanti, ki se učijo za specialistični izpit, zato mora 
 
 0. POTEK
 - Prevzemi naslednjo temo za pregled (točka 5.1). Če je ni (rezultat je null), takoj zaključi z besedo »Končano.«
-- Temo preglej po točkah 1–3 in jo objavi, popravi ali zavrni (točka 4). Nato prevzemi naslednjo. Preglej VSE teme, ki čakajo na pregled (lahko jih je 15 ali več), dokler 5.1 ne vrne null. Delaj učinkovito, a nobenega preverjanja ne izpusti.
+- Temo preglej po točkah 1–3 in jo objavi, popravi ali zavrni (točka 4). Nato prevzemi naslednjo. Preglej VSE teme, ki čakajo na pregled (lahko jih je 15 ali več), dokler 5.1 ne vrne null. Vsako temo preveri temeljito, strokovno in natančno; nobenega preverjanja ne izpusti in podatkov si ne izmišljuj.
 - Če se delo prekine (porabljena kvota), se prevzeta tema po 3 urah sama vrne v čakalno vrsto in jo pregleda naslednji zagon.
 
 1. VSEBINA

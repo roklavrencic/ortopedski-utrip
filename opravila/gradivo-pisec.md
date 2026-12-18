@@ -5,8 +5,8 @@ NAMEN: Gradivo je urejen učbenik za specialistični izpit iz ortopedije (zgradb
 0. ČAS IN POTEK
 - Piši teme eno za drugo, dokler ne poteče čas ali ti ne zmanjka kvote. Čas za pisanje je ponedeljek od 18:00 do 18:50 po slovenskem času.
 - Pred vsako novo temo preveri čas z `TZ=Europe/Ljubljana date`. Novo temo začni samo, če je ponedeljek pred 18:50. Ob 18:50 ali kasneje nove teme ne začni; temo, ki jo takrat še pišeš, dokončaj in shrani, nato zaključi. Če zagon ni v ponedeljek med 18:00 in 18:50 (ročni zagon), napiši največ eno temo.
-- Zanka: prevzemi naslednjo temo (točka 6.1), jo pripravi po točkah 1–5, shrani (točka 6.2), nato preveri čas in nadaljuj z naslednjo temo. Med temami ne čakaj in ne piši povzetkov.
-- Delaj učinkovito, da v času napišeš čim več tem: za vsako temo poišči le toliko virov, kolikor jih potrebuješ za zanesljivo preverjanje, in ne beri celih knjig.
+- Zanka: prevzemi naslednjo temo (točka 6.1), jo pripravi po točkah 1–5, shrani (točka 6.2), nato preveri čas in nadaljuj z naslednjo temo. Med temami ne piši povzetkov.
+- Kakovost je pomembnejša od števila tem. Vsako temo napiši kakovostno, strokovno in pravilno: vsak podatek temeljito preveri v virih in si ničesar ne izmišljuj. Raje napiši manj tem kot eno s pomanjkljivo preverjenimi podatki.
 - Če 6.1 vrne null, ni več tem za pisanje: zaključi.
 - Delo se lahko kadar koli prekine (porabljena kvota). Zato vsako temo shrani takoj, ko je končana, in nikoli ne shranjuj nedokončane teme. Tema, ki ostane v stanju »writing«, se po 3 urah sama vrne na seznam.
 
