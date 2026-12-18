@@ -535,6 +535,37 @@ article{transition:box-shadow .2s}
 .qzr{animation:ouIn .2s ease}
 .qzo.ok::after,.qzo.bad::after{animation:ouPop .3s ease}
 @media (prefers-reduced-motion: reduce){.qzr,.qzo.ok::after,.qzo.bad::after,.skel{animation:none}.qzo{transition:none}}
+/* ---- Gradivo ---- */
+.gwrap{margin:0 16px 14px}
+.gsearch{display:block;width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:11px 14px;font:16px "Instrument Sans",sans-serif;margin:0 0 12px}
+.gprog{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin:10px 0 4px}.gprog i{display:block;height:100%;background:var(--accent)}
+.gpart{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 10px;overflow:hidden}
+.gph{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:14px;text-align:left;color:var(--ink);font:700 .98rem Manrope,"Instrument Sans",sans-serif;cursor:pointer;min-height:48px}
+.gph .gn{flex:none;width:30px;height:30px;border-radius:9px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:.85rem}
+.gph .gt{flex:1}.gph .gc{flex:none;font:500 .8rem "Instrument Sans",sans-serif;color:var(--muted)}
+.gph .gar{flex:none;color:var(--muted);transition:transform .2s}.gph[aria-expanded="true"] .gar{transform:rotate(90deg)}
+.gbody{padding:0 14px 10px}
+.gch{font:700 .74rem "Instrument Sans",sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin:12px 0 4px}
+.gti{display:flex;align-items:flex-start;gap:8px;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:11px 2px;text-align:left;color:var(--ink);font:500 .93rem/1.4 "Instrument Sans",sans-serif;cursor:pointer}
+.gch+.gti,.gbody>.gti:first-child{border-top:0}
+.gti.off{color:var(--muted);cursor:default}
+.gti .gtt{flex:1}.gti .gsub{display:block;font-size:.82rem;color:var(--muted);margin-top:2px}
+.gpr{flex:none;font:700 .68rem "Instrument Sans",sans-serif;border-radius:6px;padding:2px 6px;margin-top:2px;border:1px solid var(--line);color:var(--muted)}
+.gpr.A{background:#FBE6D6;color:#8A3F12;border-color:#F2C9A9}
+.gwip{flex:none;font-size:.75rem;color:var(--muted);margin-top:3px}
+.gleg{font-size:.82rem;color:var(--muted);margin:0 2px 12px;line-height:1.45}
+.gback{background:none;border:0;color:var(--accent);font:600 .95rem "Instrument Sans",sans-serif;padding:8px 0;cursor:pointer;min-height:44px}
+.gart{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.gart h2{font:800 1.25rem/1.3 Manrope,"Instrument Sans",sans-serif;margin:4px 0 6px}
+.gcrumb{font-size:.8rem;color:var(--muted)}
+.gart .sum{font-size:1rem;line-height:1.5}
+.gkey{background:var(--accent-soft);border-radius:14px;padding:10px 14px;margin:14px 0}
+.gkey>b{color:var(--accent);font-size:.82rem;letter-spacing:.04em}.gkey ul{margin:6px 0 0;padding-left:1.2em}.gkey li{margin:4px 0;line-height:1.5}
+.gsrc{font-size:.88rem;margin-top:14px}.gsrc ul{margin:6px 0 0;padding-left:18px}.gsrc li{margin:4px 0}.gsrc a{color:var(--accent);word-break:break-word}
+.grel{margin-top:14px}.grel>b{display:block;font-size:.82rem;color:var(--muted);margin-bottom:4px}
+.grel button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;color:var(--accent);font:500 .92rem/1.4 "Instrument Sans",sans-serif;cursor:pointer}
+.gmore{display:flex;align-items:center;gap:8px;width:100%;text-align:left;margin:12px 0 4px;background:var(--accent-soft);color:var(--accent);border:0;border-radius:12px;padding:10px 14px;font:600 .9rem/1.35 "Instrument Sans",sans-serif;cursor:pointer;min-height:44px}
+.gmore span{flex:1}
 </style>
 </head>
 <body>
@@ -549,6 +580,7 @@ article{transition:box-shadow .2s}
     <button class="admbtn" id="admopen" aria-label="Prijava skrbnika" title="Prijava skrbnika"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" aria-selected="true" data-view="feed">Objave</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="gradivo" id="gradtab">Gradivo</button>
       <button class="tab" role="tab" aria-selected="false" data-view="saved" id="mytab">Moje</button>
       <button class="tab" role="tab" aria-selected="false" data-view="portal" id="portaltab">Interaktivni zavihek</button>
       <button class="tab" role="tab" aria-selected="false" data-view="review" id="reviewtab" hidden>Pregled</button>
@@ -1392,6 +1424,7 @@ function card(p){
         ${p.evidence?`<div class="ev">Vrsta dokazov: ${esc(p.evidence)}</div>`:""}
         ${p.via?`<div class="ev">Prek: ${esc(p.via)}</div>`:""}
         ${quizHtml(p)}
+        ${gMoreHtml(p.id)}
       </div>`:""}
       <button class="rmore" data-more="${p.id}" aria-expanded="${openMore.has(p.id)}">${openMore.has(p.id)?"Prikaži manj":"Preberi več"}</button>
       ${verifyBlock(p)}
@@ -1422,6 +1455,7 @@ function render(){
   const feed=$("#feed");
   if(view==="mine"){renderMine();return}
   if(view==="portal"){renderPortal();return}
+  if(view==="gradivo"){renderGradivo();return}
   if(view==="review"){renderReview();return}
   if(!loaded){feed.innerHTML=loadErr?`<div class="empty">Objav ni bilo mogoče naložiti. Preveri internetno povezavo.<br><button class="btn2" data-reload="1">Poskusi znova</button></div>`:`<p class="vh" role="status">Nalagam objave …</p>`+`<div class="skel"></div>`.repeat(3);return}
   const qq=q.trim().toLowerCase();
@@ -1650,7 +1684,11 @@ document.addEventListener("click",async e=>{
   if(qzClick(t,d))return;
   if(d.reg){authLogin();return}
   if(d.regno){ls.set("ou-reg-later",Date.now()+14*24*3600*1000);render();return}
-  if(d.view){view=d.view;if(view==="portal"&&qzMode==="list")qzData=null;if(view==="mine"){mySugg=null;myRep=null}if(view==="review"){admRep=null;admBank=null}if(view==="review")admSugg=null;window.scrollTo(0,0);render();return}
+  if(d.gopen){gOpenTopic(d.gopen);return}
+  if(d.gback){gClose();return}
+  if(d.gpart!==undefined){const n=+d.gpart;gParts.has(n)?gParts.delete(n):gParts.add(n);ls.set("ou-gradivo-odprto",[...gParts]);const l=$("#glist");if(l)l.innerHTML=gListHtml();return}
+  if(d.greload){gErr=false;gLoadIdx(true);renderGradivo();return}
+  if(d.view){if(d.view==="gradivo"&&gOpen){gOpen=null;gCur=null;try{if(history.state&&history.state.g)history.replaceState(null,"",location.pathname+location.search)}catch(_){}}view=d.view;if(view==="portal"&&qzMode==="list")qzData=null;if(view==="mine"){mySugg=null;myRep=null}if(view==="review"){admRep=null;admBank=null}if(view==="review")admSugg=null;window.scrollTo(0,0);render();return}
   if(d.kind){kind=d.kind;render();return}
   if(d.area!==undefined){areaSel=d.area||null;render();return}
   if(d.tag){tag=d.tag;view=view==="saved"?"saved":"feed";window.scrollTo(0,0);render();return}
@@ -1684,13 +1722,14 @@ document.addEventListener("click",async e=>{
   if(d.report){openReport(d.report);return}
   if(t.id==="rpsend"){sendReport();return}
   if(d.adm){setSugg(d.adm,d.st);return}
-  if(d.fy){const id=d.fy;view="feed";kind="all";tag=null;q="";$("#q").value="";areaSel=null;openMore.add(id);render();const a=document.getElementById(id);if(a){a.scrollIntoView({behavior:"smooth",block:"start"});a.classList.add("flash");setTimeout(()=>a.classList.remove("flash"),2500)}return}
+  if(d.fy){const id=d.fy;gOpen=null;gCur=null;view="feed";kind="all";tag=null;q="";$("#q").value="";areaSel=null;openMore.add(id);render();const a=document.getElementById(id);if(a){a.scrollIntoView({behavior:"smooth",block:"start"});a.classList.add("flash");setTimeout(()=>a.classList.remove("flash"),2500)}return}
   if(d.goto){view="feed";kind="all";tag=null;q="";$("#q").value="";render();const a=document.getElementById(d.goto);if(a)a.scrollIntoView({block:"start"});return}
   if(d.reload){loaded=false;loadErr=false;render();load();return}
 });
 document.addEventListener("input",e=>{
   const t=e.target;
   if(t.id==="q"){q=t.value;render();return}
+  if(t.id==="gq"){gQ=t.value;const l=$("#glist");if(l)l.innerHTML=gListHtml();return}
   if(t.id==="qzn"&&qzMake){qzMake.n=+t.value;$("#qznv").textContent=t.value;return}
   if(t.id==="qztitle"&&qzMake){qzMake.title=t.value;return}
   if(t.dataset&&t.dataset.cmq){cmDraft[t.dataset.cmq]=t.value;t.style.height="auto";t.style.height=Math.min(t.scrollHeight,160)+"px";return}
@@ -1758,9 +1797,112 @@ $("#bell").addEventListener("click",()=>{if(isIOS&&!standalone&&!pushOK){toast("
 $("#pushyes").addEventListener("click",pushEnable);
 $("#pushno").addEventListener("click",()=>{ls.set("ou-push-later",Date.now()+3*24*3600*1000);pushUI()});
 
+/* ---- Gradivo: učne teme po kazalu (del → poglavje → tema) ----
+   Kazalo: rpc gradivo_index (vse teme; objavljene imajo summary in posts), tema: rpc gradivo_get.
+   Teme napiše in preveri samodejno opravilo; neobjavljene so vidne kot »v pripravi«. */
+let gIdx=null, gIdxT=0, gLoading=false, gErr=false, gOpen=null, gCur=null, gQ="", gScroll=0;
+const gParts=new Set(ls.get("ou-gradivo-odprto",[])), gCache={};
+(()=>{const c=ls.get("ou-gradivo",null);if(c&&Array.isArray(c.x)){gIdx=c.x;gIdxT=c.t||0}})();
+function gLoadIdx(force){
+  if(gLoading||(!force&&gIdx&&Date.now()-gIdxT<6*3600e3))return;
+  gLoading=true;
+  rpc("gradivo_index").then(r=>{gIdx=Array.isArray(r)?r:[];gIdxT=Date.now();gErr=false;ls.set("ou-gradivo",{t:gIdxT,x:gIdx})})
+    .catch(()=>{gErr=true}).finally(()=>{gLoading=false;if(view==="gradivo"&&!gOpen)renderGradivo();else if(view==="feed"&&openMore.size)render()});
+}
+function gPostMap(){const m={};(gIdx||[]).forEach(t=>{if(t.pub&&Array.isArray(t.posts))t.posts.forEach(pid=>{(m[pid]=m[pid]||[]).push(t)})});return m}
+function gMoreHtml(pid){const l=(gIdx?gPostMap()[pid]:null)||[];return l.slice(0,2).map(t=>`<button class="gmore" data-gopen="${esc(t.id)}"><span>Več v Gradivu: ${esc(t.title)}</span>›</button>`).join("")}
+const GPR={A:"A",B:"B",C:"C"};
+function gTopicBtn(t,sub){
+  const pr=`<span class="gpr ${GPR[t.priority]||""}" title="Prioriteta ${esc(t.priority)}">${esc(t.priority)}</span>`;
+  return t.pub?`<button class="gti" data-gopen="${esc(t.id)}">${pr}<span class="gtt">${esc(t.title)}${sub?`<span class="gsub">${esc(sub)}</span>`:""}</span>›</button>`
+    :`<div class="gti off">${pr}<span class="gtt">${esc(t.title)}${sub?`<span class="gsub">${esc(sub)}</span>`:""}</span><span class="gwip">v pripravi</span></div>`;
+}
+function gListHtml(){
+  if(!gIdx)return gErr?`<div class="empty">Gradiva ni bilo mogoče naložiti. Preveri internetno povezavo.<br><button class="btn2" data-greload="1">Poskusi znova</button></div>`:`<div class="empty">Nalagam gradivo …</div>`;
+  const qq=gQ.trim().toLowerCase();
+  if(qq){
+    const hit=gIdx.filter(t=>[t.title,t.summary,t.chapter,t.part_title].join(" ").toLowerCase().includes(qq)).sort((a,b)=>(b.pub-a.pub)||a.id.localeCompare(b.id));
+    return hit.length?`<div class="gpart"><div class="gbody">${hit.slice(0,80).map(t=>gTopicBtn(t,t.part_title)).join("")}</div></div>`:`<div class="empty">Za to iskanje ni tem.</div>`;
+  }
+  const parts=[];gIdx.forEach(t=>{let p=parts[parts.length-1];if(!p||p.n!==t.part){p={n:t.part,title:t.part_title,list:[]};parts.push(p)}p.list.push(t)});
+  return parts.map(p=>{
+    const open=gParts.has(p.n), pub=p.list.filter(t=>t.pub).length;
+    let body="";
+    if(open){let ch=null;p.list.forEach(t=>{if((t.chapter||"")!==(ch||"")){ch=t.chapter;if(ch)body+=`<div class="gch">${esc(ch)}</div>`}body+=gTopicBtn(t)})}
+    return `<div class="gpart"><button class="gph" data-gpart="${p.n}" aria-expanded="${open}"><span class="gn">${p.n}</span><span class="gt">${esc(p.title)}</span><span class="gc">${pub}/${p.list.length}</span><span class="gar">›</span></button>${open?`<div class="gbody">${body}</div>`:""}</div>`;
+  }).join("");
+}
+function gClean(r){
+  if(!r||!r.data)return null;const d=r.data, S=(x,n)=>String(x==null?"":x).slice(0,n);
+  const g={id:r.id,part:r.part,part_title:S(r.part_title,120),chapter:S(r.chapter,120),title:S(d.title||r.title,200),priority:r.priority,published_at:r.published_at,
+    summary:S(d.summary,500),
+    sections:(Array.isArray(d.sections)?d.sections:[]).filter(s=>s&&s.h&&s.t).slice(0,12).map(s=>({h:S(s.h,70),t:S(s.t,6000)})),
+    key:(Array.isArray(d.key)?d.key:[]).filter(x=>typeof x==="string"&&x.trim()).slice(0,6).map(x=>S(x,300)),
+    sources:(Array.isArray(d.sources)?d.sources:[]).filter(s=>s&&/^https:\/\//.test(String(s.url||""))).slice(0,12).map(s=>({label:S(s.label||s.url,300),url:S(s.url,600)})),
+    posts:(Array.isArray(d.posts)?d.posts:[]).filter(x=>typeof x==="string").slice(0,6),
+    updated:d.review&&d.review.date||r.published_at};
+  if(d.figure&&typeof d.figure==="object"&&typeof d.figure.svg==="string")g.figure={svg:d.figure.svg.slice(0,80000),caption:S(d.figure.caption,300),credit:S(d.figure.credit,300)};
+  const qz=(Array.isArray(d.quiz)?d.quiz:[]).filter(x=>x&&typeof x.q==="string"&&Array.isArray(x.a)&&x.a.length===4&&Number.isInteger(x.c)&&x.c>=0&&x.c<4).slice(0,5).map(x=>({q:S(x.q,600),a:x.a.map(a=>S(a,300)),c:x.c,e:S(x.e,800)}));
+  if(qz.length)g.quiz=qz;
+  return g;
+}
+function gTopicHtml(){
+  const g=gCur;
+  if(!g||g.id!==gOpen)return `<div class="gwrap"><button class="gback" data-gback="1">‹ Gradivo</button></div><div class="empty">${g===false?"Te teme (še) ni mogoče odpreti.":"Nalagam temo …"}</div>`;
+  const w=[g.summary,...g.sections.map(s=>s.t),...g.key].join(" ").split(/\s+/).filter(Boolean).length;
+  const text=g.sections.map(s=>s.h.toUpperCase().replace(/[.!?;:]+$/,"")+"\n"+s.t).join("\n");
+  const qp={id:"g-"+g.id,quiz:g.quiz};
+  const rp=g.posts.map(id=>posts.find(p=>p.id===id)).filter(Boolean);
+  const same=(gIdx||[]).filter(t=>t.id!==g.id&&t.pub&&t.part===g.part&&(t.chapter||"")===(g.chapter||"")).slice(0,6);
+  return `<div class="gwrap"><button class="gback" data-gback="1">‹ Gradivo</button>
+    <article class="gart">
+      <div class="gcrumb">${esc(g.part_title)}${g.chapter?" · "+esc(g.chapter):""}</div>
+      <h2>${esc(g.title)}</h2>
+      <div class="meta">${Math.max(1,Math.round(w/200))} min branja${g.updated?" · preverjeno "+esc(fmtDate(String(g.updated).slice(0,10))):""}</div>
+      ${g.summary?`<p class="sum">${esc(g.summary)}</p>`:""}
+      ${figHtml(g)}
+      <div class="more">${fmtText(text)}</div>
+      ${g.key.length?`<div class="gkey"><b>ZAPOMNI SI</b><ul>${g.key.map(k=>`<li>${esc(k)}</li>`).join("")}</ul></div>`:""}
+      ${quizHtml(qp)}
+      ${g.sources.length?`<div class="gsrc"><b>Viri</b><ul>${g.sources.map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a></li>`).join("")}</ul></div>`:""}
+      ${rp.length?`<div class="grel"><b>Povezane objave</b>${rp.map(p=>`<button data-fy="${esc(p.id)}">${esc(p.title)}</button>`).join("")}</div>`:""}
+      ${same.length?`<div class="grel"><b>Še v tem poglavju</b>${same.map(t=>`<button data-gopen="${esc(t.id)}">${esc(t.title)}</button>`).join("")}</div>`:""}
+      <p class="qznote" style="margin:14px 0 0">Besedilo je pripravila umetna inteligenca iz navedenih virov, nato ga je preverila še enkrat. Ni nadomestilo za učbenik ali klinično presojo.</p>
+    </article></div>`;
+}
+function renderGradivo(){
+  const feed=$("#feed");
+  if(gOpen){feed.innerHTML=gTopicHtml();return}
+  gLoadIdx(Date.now()-gIdxT>10*60e3);
+  const all=gIdx||[], pub=all.filter(t=>t.pub).length;
+  feed.innerHTML=`<div class="ucard"><h2>Gradivo</h2>
+    <p>Učne teme za specialistični izpit, urejene po področjih. Vsako temo prebereš v največ štirih minutah, na koncu so tri vprašanja za preverjanje.</p>
+    ${all.length?`<div class="gprog"><i style="width:${Math.round(100*pub/all.length)}%"></i></div><div class="meta">Objavljenih ${pub} od ${all.length} tem. Nove teme dodajamo vsak teden.</div>`:""}</div>
+    <div class="gwrap"><input type="search" class="gsearch" id="gq" placeholder="Išči temo, npr. ACL, Weber, skolioza …" aria-label="Iskanje po gradivu" autocomplete="off" value="${esc(gQ)}">
+    <div class="gleg">A: ključne teme · B: pomembne · C: dodatne. Sive teme so še v pripravi.</div>
+    <div id="glist">${gListHtml()}</div></div>`;
+}
+async function gOpenTopic(id,push){
+  if(!/^g\d{2}-\d{2}$/.test(id))return;
+  if(view==="gradivo"&&!gOpen)gScroll=window.scrollY;
+  view="gradivo";gOpen=id;gCur=gCache[id]||null;
+  if(push!==false){try{history.pushState({g:id},"","#g/"+id)}catch(e){}}
+  window.scrollTo(0,0);render();
+  if(!gIdx)gLoadIdx(true);
+  if(gCur)return;
+  try{const r=await rpc("gradivo_get",{p_id:id});const g=gClean(Array.isArray(r)?r[0]:r);gCache[id]=g||false;if(gOpen===id){gCur=g||false;render()}}
+  catch(e){if(gOpen===id){gCur=false;render();toast(errText(e))}}
+}
+function gClose(){
+  if(history.state&&history.state.g){history.back();return}
+  gOpen=null;gCur=null;render();window.scrollTo(0,gScroll);
+}
+addEventListener("popstate",()=>{if(gOpen&&!/^#g\//.test(location.hash)){gOpen=null;gCur=null;if(view==="gradivo"){render();window.scrollTo(0,gScroll)}}});
+
 /* ---- odpiranje objave iz povezave/obvestila ---- */
 let pendingHash=decodeURIComponent(location.hash.slice(1)||"");
 function openHash(){
+  if(/^g\/g\d{2}-\d{2}$/.test(pendingHash)){const id=pendingHash.slice(2);pendingHash="";if(gOpen!==id)gOpenTopic(id,false);return}
   if(!pendingHash||!loaded)return;const id=pendingHash;const p=posts.find(x=>x.id===id);if(!p)return;pendingHash="";
   view="feed";kind="all";tag=null;q="";openMore.add(id);render();
   setTimeout(()=>{const a=document.getElementById(id);if(a){a.scrollIntoView({behavior:"smooth",block:"start"});a.classList.add("flash");setTimeout(()=>a.classList.remove("flash"),2500)}},60);
@@ -1785,7 +1927,7 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
 $("#addbtn").classList.add("on");
 if(ls.get("ou-ai-ok",0))$("#aibanner").hidden=true;
 $("#aiclose").addEventListener("click",()=>{ls.set("ou-ai-ok",1);$("#aibanner").hidden=true});
-render();load().then(openHash);if(!session)checkAdmin();pushInit();authInit();
+render();load().then(()=>{openHash();gLoadIdx()});if(!session)checkAdmin();pushInit();authInit();
 
 </script>
 </body>

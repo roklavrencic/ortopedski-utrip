@@ -107,5 +107,13 @@ Funkcije za opravilo (samo `postgres`): `app.bank_status()` (`need` = 25 ali tol
 
 Banko vsako noč (2:37) dopolni opravilo **Banka vprašanj** (`opravila/banka-vprasanj.md`), ki najprej obdela prijave napak.
 
+## Gradivo (od 18. 12. 2026)
+Učbenik za specialistični izpit po potrjenem kazalu (`gradivo/kazalo.md`). Migraciji `gradivo_tabela_in_funkcije` in `gradivo_kazalo_324_tem`.
+- Tabela `public.gradivo` (RLS vklopljen, `anon`/`authenticated` brez neposrednega dostopa): `id` (`gPP-NN`, del in zaporedna številka), `part`, `part_title`, `chapter`, `ord`, `queue` (vrstni red pisanja: A izmenično po delih, nato B, nato C), `title`, `priority` (A/B/C), `status` (`planned` → `writing` → `written` → `reviewing` → `published`), `data` (jsonb teme), `note` (opomba pisca), `review_note`, `attempts`, časovni žigi.
+- Oblika `data`: `{title, summary, sections: [{h, t}] (3–12), key: [3–5], quiz: [3 × {q, a[4], c, e}], sources: [≥ 2 × {label, url https}], figure?, posts: [id objav], review: {date, status, note}}`. Besedilo `sections` + `key` ima 450–950 besed. `app.gradivo_check(data)` vrne opis napake ali null (brez povezav do Drive, SVG brez skript in zunanjih virov, ≤ 15360 znakov).
+- RPC za vse (`anon`, `authenticated`): `gradivo_index()` (vse teme; pri objavljenih še `summary`, `posts`, `updated`), `gradivo_get(p_id)` (samo objavljena tema).
+- Funkcije za opravili (samo `postgres`): `app.gradivo_status()`, `app.gradivo_next()` (prevzame naslednjo temo; `writing`, starejši od 3 ur, se vrne v `planned`), `app.gradivo_save(p_id, p_data, p_note)` (→ `written`), `app.gradivo_release(p_id, p_reason)` (nazaj v `planned`, na konec vrste +50), `app.gradivo_claim_review()` (→ `reviewing`; po 3 urah se vrne), `app.gradivo_review(p_id, 'ok'|'corrected'|'rejected', p_data, p_posts, p_note)` (`rejected` vrne temo piscu z opombo, sicer → `published` in shrani povezane objave).
+- Opravili: **Gradivo – pisanje tem** (ponedeljek 18:00–18:55, po vsaki temi sproži preverjanje z `fire_trigger`) in **Gradivo – preverjanje tem** (rezervni urnik ponedeljek 19:31).
+
 ## Razširitve
 `pgcrypto`, `pg_net`, `pg_cron`.
