@@ -82,7 +82,7 @@ Osem načrtovanih opravil na lastnikovem računu (Claude Code, vidna z orodji `l
 | Pregled kvizov | brez urnika, sproži ga shranjen kviz (API) | `opravila/pregled-kvizov.md` | `trig_011gM5gEW3PwYFvV2BjYsSXT` |
 | Banka vprašanj (neskončni kviz) | 2:37 | `opravila/banka-vprasanj.md` | `trig_01HtVzH1Z6jhUQgfiCcFJTJd` |
 | Gradivo – pisanje tem | ponedeljek 18:00 (piše do 18:55) | `opravila/gradivo-pisec.md` | `trig_01KhWrJqLWiKDB5kpS33ZAbZ` |
-| Gradivo – preverjanje tem | sproži ga pisec po vsaki temi; rezerva ponedeljek 19:31 | `opravila/gradivo-preverjanje.md` | `trig_011uVJQ8WnFTgDNCK8u872JF` |
+| Gradivo – preverjanje tem | ponedeljek 19:31 in 21:31 (pisec ga sproži tudi sam, če ima priključek Claude Code Remote) | `opravila/gradivo-preverjanje.md` | `trig_011uVJQ8WnFTgDNCK8u872JF` |
 - Opravili za kvize sproži edge funkcija `kviz-sprozi` z žetonoma API (skrivnosti na Supabase, glej `docs/ZALEDJE.md` → Kvizi). Potrebujeta priključke Supabase, PubMed, Parallel_Search in Google Drive, ki jih lastnik doda na claude.ai.
 - Navodila spremeniš tako, da najprej popraviš datoteko v `opravila/`, nato celotno besedilo pošlješ z `update_trigger` (polje `prompt`). Datoteka in opravilo morata ostati enaka.
 - Opravil ne briši in ne ustvarjaj na novo: ta seja jim ne more dodeliti priključkov (Supabase, PubMed, Parallel_Search), zato bi novo opravilo ostalo brez njih. Priključke ureja lastnik na claude.ai. Strava je priključena skupno za vsa lastnikova opravila in je ni mogoče izključiti samo pri teh treh; opravila je ne uporabljajo, zato jo pusti.
