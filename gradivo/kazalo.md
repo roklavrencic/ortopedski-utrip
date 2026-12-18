@@ -1,4 +1,4 @@
-# Gradivo – kazalo (2. osnutek)
+# Gradivo – kazalo (potrjeno 18. 12. 2026)
 
 Učbenik za pripravo na specialistični izpit iz ortopedske kirurgije v aplikaciji Ortopedski utrip.
 
