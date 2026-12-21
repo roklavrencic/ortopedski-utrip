@@ -115,5 +115,13 @@ Učbenik za specialistični izpit po potrjenem kazalu (`gradivo/kazalo.md`). Mig
 - Funkcije za opravili (samo `postgres`): `app.gradivo_status()`, `app.gradivo_next()` (prevzame naslednjo temo; `writing`, starejši od 3 ur, se vrne v `planned`), `app.gradivo_save(p_id, p_data, p_note)` (→ `written`), `app.gradivo_release(p_id, p_reason)` (nazaj v `planned`, na konec vrste +50), `app.gradivo_claim_review()` (→ `reviewing`; po 3 urah se vrne), `app.gradivo_review(p_id, 'ok'|'corrected'|'rejected', p_data, p_posts, p_note)` (`rejected` vrne temo piscu z opombo, sicer → `published` in shrani povezane objave).
 - Opravili: **Gradivo – pisanje tem** (ponedeljek 18:00–18:50 oziroma dokler ne zmanjka kvote) in **Gradivo – preverjanje tem** (ponedeljek 19:31, pregleda vse nove teme v enem zagonu).
 
+## Slovar izrazov (od 21. 12. 2026)
+Kratke razlage strokovnih izrazov. Izrazi v besedilu niso označeni; bralec z dotikom ali dolgim pritiskom na izraz odpre oblaček. Migracija `slovar_izrazov`.
+- Tabela `public.slovar` (RLS vklopljen, `anon`/`authenticated` brez neposrednega dostopa): `id`, `term` (imenovalnik ednine), `forms[]` (sopomenke in kratice; kratice z velikimi črkami se ujemajo samo točno), `expl` (20–320 znakov), `area`, `status` (`draft` → `reviewing` → `published` | `rejected`), `sources` (jsonb), `added_by`, `note`, `review_note`, časovni žigi. Edinstven `lower(term)`.
+- RPC za vse: `slovar_list()` vrne `[{t, f, e}]` samo za `published`. Aplikacija ga hrani v `ou-slovar` (osveži na 6 ur).
+- Funkcije za opravila (samo `postgres`): `app.slovar_add(term, expl, forms, area, by, note)` (vrne null, če izraz ali sopomenka že obstaja), `app.slovar_claim(limit)` (→ `reviewing`; po 3 urah se vrne), `app.slovar_review(id, 'ok'|'corrected'|'rejected', sources, note, term?, expl?, forms?)`, `app.slovar_status()`.
+- Osnutke dodajajo opravila Jutranje raziskave (≤ 3 na objavo), Učne teme (≤ 3) in Gradivo – pisanje tem (≤ 5 na temo); preverja jih Preverjanje objav (do 40 na zagon). Začetni nabor 191 izrazov (`added_by = 'zacetni-nabor'`).
+- V aplikaciji: `glWrap()` ovije najdene izraze v `<span class="gl">` (brez vidne oznake) v besedilu objave, »Na kratko«, povzetku in v temah Gradiva. Sklanjatve: koren besede (`sStem`) + do 3 dodatne črke.
+
 ## Razširitve
 `pgcrypto`, `pg_net`, `pg_cron`.

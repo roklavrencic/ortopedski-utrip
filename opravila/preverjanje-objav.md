@@ -45,5 +45,15 @@ Za preverjanje uporabi PubMed (get_article_metadata, get_full_text_article) in s
 - Če napake ni: update public.reports set status = 'rejected', resolution = '<vljudna razlaga v 1–2 stavkih z navedbo vira>', resolved_at = now() where id = '<id prijave>';
 - Bralec vidi odgovor v aplikaciji, zato piši jasno in spoštljivo.
 
-5. ZAKLJUČEK
+5. SLOVAR IZRAZOV
+Ko so objave (točka 1a) in prijave obdelane, preveri osnutke slovarja strokovnih izrazov. Bralec v aplikaciji z dotikom izraza v besedilu odpre kratko razlago, zato mora biti vsaka razlaga pravilna.
+- Prevzem do 40 osnutkov: select * from app.slovar_claim(40);
+- Pri vsakem izrazu v recenziranem viru, učbeniku ali smernici (PubMed, StatPearls, splet) preveri: ali je razlaga strokovno pravilna in natančna; ali je izraz uveljavljen v slovenski medicinski terminologiji in zapisan v imenovalniku ednine; ali so sopomenke in kratice v array pravilne in res pomenijo isto (kratice z velikimi črkami, brez sklonov); ali ima razlaga 1–2 povedi, največ 35 besed, brez povezav, in je razumljiva specializantu prvega leta.
+- Pravilen izraz: select app.slovar_review(<id>, 'ok', '[{"label": "<vir>", "url": "https://..."}]'::jsonb, '<kratka opomba>');
+- Popravljen izraz: select app.slovar_review(<id>, 'corrected', '<viri>'::jsonb, '<kaj si popravil>', '<izraz>', '<razlaga>', array['<sopomenke in kratice>']);
+- Zavrni (splošna beseda, ni strokovni izraz, podvaja obstoječi izraz ali razlage ne moreš zanesljivo potrditi): select app.slovar_review(<id>, 'rejected', '[]'::jsonb, '<razlog>');
+- Izraz je bralcem viden šele po statusu ok ali corrected. Ničesar ne potrjuj na pamet; izraz, ki ga ne utegneš preveriti, pusti (po 3 urah se sam vrne med osnutke).
+- Tabele public.slovar ne spreminjaj neposredno, uporabljaj samo te funkcije. Stanje: select app.slovar_status();
+
+6. ZAKLJUČEK
 Uporabnik ne želi poročil ali obvestil o opravljenem delu. Na koncu ne piši povzetka ali poročila; zaključi samo z besedo »Končano.«

@@ -566,6 +566,8 @@ article{transition:box-shadow .2s}
 .grel button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;color:var(--accent);font:500 .92rem/1.4 "Instrument Sans",sans-serif;cursor:pointer}
 .gmore{display:flex;align-items:center;gap:8px;width:100%;text-align:left;margin:12px 0 4px;background:var(--accent-soft);color:var(--accent);border:0;border-radius:12px;padding:10px 14px;font:600 .9rem/1.35 "Instrument Sans",sans-serif;cursor:pointer;min-height:44px}
 .gmore span{flex:1}
+.glpop{position:fixed;z-index:60;max-width:min(320px,calc(100vw - 24px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px 13px;font-size:.9rem;line-height:1.45}.glpop b{display:block;color:var(--accent);margin-bottom:2px}.glpop p{margin:0}.glpop small{display:block;margin-top:6px;color:var(--muted);font-size:.72rem}
+.gl{-webkit-touch-callout:none}
 .gsr{margin:0 16px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}.gsr>b{display:block;font-size:.78rem;letter-spacing:.04em;color:var(--accent);margin-bottom:2px}
 .gsr button{display:flex;gap:8px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;color:var(--ink);font:500 .92rem/1.4 "Instrument Sans",sans-serif;cursor:pointer}.gsr>b+button{border-top:0}.gsr button span{flex:1}
 </style>
@@ -1144,14 +1146,14 @@ function isHeadLine(l){return l.length<=70&&/[A-ZČŠŽĆĐ]{3}/.test(l)&&l===l.
 function fmtText(text){
   const lines=String(text||"").split(/\n+/).map(x=>x.trim()).filter(Boolean);
   let h="",ul=[],past=false;
-  const flush=()=>{if(ul.length){h+=`<ul class="tl">${ul.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;ul=[]}};
+  const flush=()=>{if(ul.length){h+=`<ul class="tl">${ul.map(x=>`<li>${glWrap(x)}</li>`).join("")}</ul>`;ul=[]}};
   for(const l of lines){
     if(/^[-•–]\s+/.test(l)){ul.push(l.replace(/^[-•–]\s+/,""));continue}
     flush();
     if(isHeadLine(l)){if(past){h+="</div>";past=false}if(/^PAST/.test(l)){h+=`<div class="past">`;past=true}h+=`<h3 class="tsec">${esc(l)}</h3>`;continue}
     const m=l.match(/^([A-ZČŠŽĆĐ][a-zčšžćđ]+(?: [a-zčšžćđA-ZČŠŽĆĐ]+){0,2}):\s+(.+)$/);
     const body=m?m[2]:l;
-    chunksOf(body).forEach((pt,i)=>{h+=`<p>${i===0&&m?`<b>${esc(m[1])}:</b> `:""}${esc(pt)}</p>`});
+    chunksOf(body).forEach((pt,i)=>{h+=`<p>${i===0&&m?`<b>${esc(m[1])}:</b> `:""}${glWrap(pt)}</p>`});
   }
   flush();if(past)h+="</div>";return h;
 }
@@ -1167,7 +1169,7 @@ function keyPts(p){
   if(p.fmt!==2||!p.why)return "";
   const items=String(p.why).replace(/^\s*(Na kratko|Poudarek|Zakaj je pomembno)\s*:\s*/i,"").split(/;\s+/).map(x=>x.trim().replace(/[.;]\s*$/,"")).filter(Boolean);
   if(!items.length)return "";
-  return `<div class="why kpts"><b>Na kratko</b><ol>${items.map(x=>`<li>${esc(x.charAt(0).toUpperCase()+x.slice(1))}</li>`).join("")}</ol></div>`;
+  return `<div class="why kpts"><b>Na kratko</b><ol>${items.map(x=>`<li><span>${glWrap(x.charAt(0).toUpperCase()+x.slice(1))}</span></li>`).join("")}</ol></div>`;
 }
 function sumOf(p){
   if(p.summary)return p.summary;
@@ -1364,6 +1366,7 @@ async function load(){
     focus=((sets||[]).find(x=>x.key==="focus")||{}).value||null;
     stats={};(st||[]).forEach(x=>{stats[x.post_id]={likes:x.likes|0,comments:x.comments|0}});
     loaded=true;loadErr=false;lastLoad=Date.now();
+    glLoad();
     const top=posts[0];$("#updated").textContent=top?"Posodobljeno "+pubLabel(top):"";
   }catch(e){loadErr=true}
   render();
@@ -1415,7 +1418,7 @@ function card(p){
       ${p.hook&&p.summary?`<div class="hook">${esc(p.hook)}</div>`:""}
       <h2>${esc(p.title)}</h2>
       ${evPills(p)}
-      <p class="sum">${esc(sumOf(p))}</p>
+      <p class="sum">${glWrap(sumOf(p))}</p>
       ${keyPts(p)}
       ${openMore.has(p.id)?`<div class="more">
         ${figHtml(p)}
@@ -1892,6 +1895,82 @@ function sGradivoHtml(text){
   return hit.length?`<div class="gsr"><b>V Gradivu</b>${hit.map(x=>`<button data-gopen="${esc(x.t.id)}"><span>${esc(x.t.title)}</span>›</button>`).join("")}</div>`:"";
 }
 
+/* ---- Slovar strokovnih izrazov: neoznačeni izrazi v besedilu, dotik ali dolg pritisk odpre oblaček ----
+   Podatki: rpc slovar_list (samo preverjeni izrazi) [{t,f[],e}], predpomnilnik ou-slovar. */
+var GL=null,GLmap=null,GLab=null;
+function glBuild(list){
+  GL=[];GLmap=new Map();GLab=new Map();
+  (Array.isArray(list)?list:[]).forEach((x,i)=>{
+    if(!x||typeof x.t!=="string"||typeof x.e!=="string")return;
+    const ent={t:x.t,e:x.e};GL.push(ent);
+    [x.t,...(Array.isArray(x.f)?x.f:[])].forEach(f=>{
+      f=String(f||"").trim();if(!f)return;
+      if(/^[A-ZČŠŽ0-9]{2,6}$/.test(f)){GLab.set(f,ent);return}
+      const st=sWords(f).map(sStem);if(!st.length||st.join("").length<4)return;
+      const k=st[0].slice(0,4),arr=GLmap.get(k)||[];arr.push({st,ent});arr.sort((a,b)=>b.st.length-a.st.length);GLmap.set(k,arr);
+    });
+  });
+}
+function glWordHit(w,st){return w.startsWith(st)&&w.length-st.length<=3}
+function glWrap(str){
+  str=String(str??"");
+  if(!GLmap||!GL.length)return esc(str);
+  const re=/[A-Za-zÀ-žČŠŽĆĐčšžćđ0-9]+/g,tk=[];let m;
+  while((m=re.exec(str)))tk.push({s:m.index,e:m.index+m[0].length,raw:m[0],n:sNorm(m[0])});
+  let h="",pos=0;
+  for(let i=0;i<tk.length;i++){
+    const t=tk[i];let ent=null,j=i;
+    if(GLab.has(t.raw))ent=GLab.get(t.raw);
+    else if(t.n.length>=4){
+      for(const c of (GLmap.get(t.n.slice(0,4))||[])){
+        if(i+c.st.length>tk.length)continue;
+        let ok=true;for(let k=0;k<c.st.length;k++){const a=tk[i+k];if(k&&!/^[\s-]+$/.test(str.slice(tk[i+k-1].e,a.s))){ok=false;break}if(!glWordHit(a.n,c.st[k])){ok=false;break}}
+        if(ok){ent=c.ent;j=i+c.st.length-1;break}
+      }
+    }
+    if(!ent)continue;
+    h+=esc(str.slice(pos,t.s))+`<span class="gl" data-gl="${GL.indexOf(ent)}">${esc(str.slice(t.s,tk[j].e))}</span>`;pos=tk[j].e;i=j;
+  }
+  return h+esc(str.slice(pos));
+}
+async function glLoad(){
+  const c=ls.get("ou-slovar",null);
+  if(c&&!GL){glBuild(c.d);}
+  if(c&&Date.now()-c.ts<6*3600e3)return;
+  try{const d=await rpc("slovar_list");if(!Array.isArray(d))return;const ch=!c||JSON.stringify(c.d)!==JSON.stringify(d);ls.set("ou-slovar",{ts:Date.now(),d});if(ch){glBuild(d);if(openMore.size||gOpen)render()}}catch(_){}
+}
+let glPop=null,glTimer=null,glStart=null,glSkip=0;
+function glClose(){if(glPop){glPop.remove();glPop=null}}
+function glShow(sp){
+  const ent=GL&&GL[+sp.dataset.gl];if(!ent)return;
+  glClose();try{const sel=getSelection();if(sel)sel.removeAllRanges()}catch(_){}
+  const d=document.createElement("div");d.className="glpop";d.setAttribute("role","dialog");
+  d.innerHTML=`<b>${esc(ent.t.charAt(0).toUpperCase()+ent.t.slice(1))}</b><p>${esc(ent.e)}</p><small>Slovar izrazov</small>`;
+  document.body.appendChild(d);glPop=d;
+  const r=sp.getBoundingClientRect(),W=innerWidth,pw=d.offsetWidth,ph=d.offsetHeight;
+  let x=Math.min(Math.max(12,r.left+r.width/2-pw/2),W-pw-12),y=r.bottom+8;
+  if(y+ph>innerHeight-12&&r.top-ph-8>12)y=r.top-ph-8;
+  d.style.left=x+"px";d.style.top=y+"px";
+  if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}
+}
+document.addEventListener("pointerdown",e=>{
+  if(glPop&&!e.target.closest(".glpop")){glClose();glSkip=Date.now()}
+  const sp=e.target.closest&&e.target.closest(".gl");clearTimeout(glTimer);if(!sp)return;
+  glStart={x:e.clientX,y:e.clientY};glTimer=setTimeout(()=>{glShow(sp);glSkip=Date.now()},480);
+},{passive:true});
+document.addEventListener("pointermove",e=>{if(glStart&&Math.hypot(e.clientX-glStart.x,e.clientY-glStart.y)>10){clearTimeout(glTimer);glStart=null}},{passive:true});
+["pointerup","pointercancel"].forEach(ev=>document.addEventListener(ev,()=>{clearTimeout(glTimer);glStart=null},{passive:true}));
+document.addEventListener("contextmenu",e=>{const sp=e.target.closest&&e.target.closest(".gl");if(!sp)return;e.preventDefault();clearTimeout(glTimer);if(!glPop){glShow(sp);glSkip=Date.now()}});
+document.addEventListener("click",e=>{
+  const sp=e.target.closest(".gl");if(!sp)return;
+  if(Date.now()-glSkip<700)return;
+  try{const sel=getSelection();if(sel&&String(sel).length)return}catch(_){}
+  glShow(sp);
+});
+addEventListener("scroll",()=>{if(glPop&&Date.now()-glSkip>400)glClose()},{passive:true});
+addEventListener("resize",glClose);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")glClose()});
+
 /* ---- Gradivo: učne teme po kazalu (del → poglavje → tema) ----
    Kazalo: rpc gradivo_index (vse teme; objavljene imajo summary in posts), tema: rpc gradivo_get.
    Teme napiše in preveri samodejno opravilo; neobjavljene so vidne kot »v pripravi«. */
@@ -1954,10 +2033,10 @@ function gTopicHtml(){
       <div class="gcrumb">${esc(g.part_title)}${g.chapter?" · "+esc(g.chapter):""}</div>
       <h2>${esc(g.title)}</h2>
       <div class="meta">${Math.max(1,Math.round(w/200))} min branja${g.updated?" · preverjeno "+esc(fmtDate(String(g.updated).slice(0,10))):""}</div>
-      ${g.summary?`<p class="sum">${esc(g.summary)}</p>`:""}
+      ${g.summary?`<p class="sum">${glWrap(g.summary)}</p>`:""}
       ${figHtml(g)}
       <div class="more">${fmtText(text)}</div>
-      ${g.key.length?`<div class="gkey"><b>ZAPOMNI SI</b><ul>${g.key.map(k=>`<li>${esc(k)}</li>`).join("")}</ul></div>`:""}
+      ${g.key.length?`<div class="gkey"><b>ZAPOMNI SI</b><ul>${g.key.map(k=>`<li>${glWrap(k)}</li>`).join("")}</ul></div>`:""}
       ${quizHtml(qp)}
       ${g.sources.length?`<div class="gsrc"><b>Viri</b><ul>${g.sources.map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a></li>`).join("")}</ul></div>`:""}
       ${rp.length?`<div class="grel"><b>Povezane objave</b>${rp.map(p=>`<button data-fy="${esc(p.id)}">${esc(p.title)}</button>`).join("")}</div>`:""}
