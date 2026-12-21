@@ -566,6 +566,10 @@ article{transition:box-shadow .2s}
 .grel button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;color:var(--accent);font:500 .92rem/1.4 "Instrument Sans",sans-serif;cursor:pointer}
 .gmore{display:flex;align-items:center;gap:8px;width:100%;text-align:left;margin:12px 0 4px;background:var(--accent-soft);color:var(--accent);border:0;border-radius:12px;padding:10px 14px;font:600 .9rem/1.35 "Instrument Sans",sans-serif;cursor:pointer;min-height:44px}
 .gmore span{flex:1}
+.glpop{position:fixed;z-index:60;max-width:min(320px,calc(100vw - 24px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px 13px;font-size:.9rem;line-height:1.45}.glpop b{display:block;color:var(--accent);margin-bottom:2px}.glpop p{margin:0}.glpop small{display:block;margin-top:6px;color:var(--muted);font-size:.72rem}
+.gl{-webkit-touch-callout:none}
+.gsr{margin:0 16px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}.gsr>b{display:block;font-size:.78rem;letter-spacing:.04em;color:var(--accent);margin-bottom:2px}
+.gsr button{display:flex;gap:8px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;color:var(--ink);font:500 .92rem/1.4 "Instrument Sans",sans-serif;cursor:pointer}.gsr>b+button{border-top:0}.gsr button span{flex:1}
 </style>
 </head>
 <body>
@@ -1100,7 +1104,7 @@ function regBandHtml(){
 /* ---- stanje ---- */
 let posts=[], stats={}, focus=null, loaded=false, loadErr=false, lastLoad=0;
 let liked=new Set(ls.get("ou-vsec",[])), saved=new Set(ls.get("ou-shranjeno",[])), myCm=new Set(ls.get("ou-moji-komentarji",[]));
-let view="feed", kind="all", tag=null, q="", areaSel=null;
+let view="feed", kind="all", tag=null, q="", areaSel=null, qT=null;
 const openMore=new Set(), openCm=new Set(), openSrc=new Set(), cms={}, cmLoading=new Set(), cmDraft={};
 let quizAns=ls.get("ou-kviz",{});
 let adminKey=ls.get("ou-skrbnik",null), isAdmin=false, mySugg=null, admSugg=null, admNote={};
@@ -1142,14 +1146,14 @@ function isHeadLine(l){return l.length<=70&&/[A-ZČŠŽĆĐ]{3}/.test(l)&&l===l.
 function fmtText(text){
   const lines=String(text||"").split(/\n+/).map(x=>x.trim()).filter(Boolean);
   let h="",ul=[],past=false;
-  const flush=()=>{if(ul.length){h+=`<ul class="tl">${ul.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;ul=[]}};
+  const flush=()=>{if(ul.length){h+=`<ul class="tl">${ul.map(x=>`<li>${glWrap(x)}</li>`).join("")}</ul>`;ul=[]}};
   for(const l of lines){
     if(/^[-•–]\s+/.test(l)){ul.push(l.replace(/^[-•–]\s+/,""));continue}
     flush();
     if(isHeadLine(l)){if(past){h+="</div>";past=false}if(/^PAST/.test(l)){h+=`<div class="past">`;past=true}h+=`<h3 class="tsec">${esc(l)}</h3>`;continue}
     const m=l.match(/^([A-ZČŠŽĆĐ][a-zčšžćđ]+(?: [a-zčšžćđA-ZČŠŽĆĐ]+){0,2}):\s+(.+)$/);
     const body=m?m[2]:l;
-    chunksOf(body).forEach((pt,i)=>{h+=`<p>${i===0&&m?`<b>${esc(m[1])}:</b> `:""}${esc(pt)}</p>`});
+    chunksOf(body).forEach((pt,i)=>{h+=`<p>${i===0&&m?`<b>${esc(m[1])}:</b> `:""}${glWrap(pt)}</p>`});
   }
   flush();if(past)h+="</div>";return h;
 }
@@ -1165,7 +1169,7 @@ function keyPts(p){
   if(p.fmt!==2||!p.why)return "";
   const items=String(p.why).replace(/^\s*(Na kratko|Poudarek|Zakaj je pomembno)\s*:\s*/i,"").split(/;\s+/).map(x=>x.trim().replace(/[.;]\s*$/,"")).filter(Boolean);
   if(!items.length)return "";
-  return `<div class="why kpts"><b>Na kratko</b><ol>${items.map(x=>`<li>${esc(x.charAt(0).toUpperCase()+x.slice(1))}</li>`).join("")}</ol></div>`;
+  return `<div class="why kpts"><b>Na kratko</b><ol>${items.map(x=>`<li><span>${glWrap(x.charAt(0).toUpperCase()+x.slice(1))}</span></li>`).join("")}</ol></div>`;
 }
 function sumOf(p){
   if(p.summary)return p.summary;
@@ -1362,6 +1366,7 @@ async function load(){
     focus=((sets||[]).find(x=>x.key==="focus")||{}).value||null;
     stats={};(st||[]).forEach(x=>{stats[x.post_id]={likes:x.likes|0,comments:x.comments|0}});
     loaded=true;loadErr=false;lastLoad=Date.now();
+    glLoad();
     const top=posts[0];$("#updated").textContent=top?"Posodobljeno "+pubLabel(top):"";
   }catch(e){loadErr=true}
   render();
@@ -1413,7 +1418,7 @@ function card(p){
       ${p.hook&&p.summary?`<div class="hook">${esc(p.hook)}</div>`:""}
       <h2>${esc(p.title)}</h2>
       ${evPills(p)}
-      <p class="sum">${esc(sumOf(p))}</p>
+      <p class="sum">${glWrap(sumOf(p))}</p>
       ${keyPts(p)}
       ${openMore.has(p.id)?`<div class="more">
         ${figHtml(p)}
@@ -1459,11 +1464,11 @@ function render(){
   if(view==="review"){renderReview();return}
   if(!loaded){feed.innerHTML=loadErr?`<div class="empty">Objav ni bilo mogoče naložiti. Preveri internetno povezavo.<br><button class="btn2" data-reload="1">Poskusi znova</button></div>`:`<p class="vh" role="status">Nalagam objave …</p>`+`<div class="skel"></div>`.repeat(3);return}
   const qq=q.trim().toLowerCase();
-  let list=posts.filter(p=>(view!=="saved"||saved.has(p.id))&&(kind==="all"?(p.kind!=="fact"||view==="saved"||!!tag):p.kind===kind)&&(!tag||p.tags.some(t=>t.toLowerCase()===tag.toLowerCase())));
+  let list=posts.filter(p=>(view!=="saved"||saved.has(p.id))&&(kind==="all"?(p.kind!=="fact"||view==="saved"||!!tag||!!qq):p.kind===kind)&&(!tag||p.tags.some(t=>t.toLowerCase()===tag.toLowerCase())));
   if(areaSel)list=list.filter(p=>areaOf(p)[0]===areaSel);
-  if(qq)list=list.filter(p=>[p.title,p.summary,p.hook,p.text,p.source,p.why,p.tags.join(" ")].join(" ").toLowerCase().includes(qq));
+  if(qq)list=sRank(list,q);
   const empty=view==="saved"&&!saved.size?"Shranjenih objav še ni. Tapni Shrani pod objavo, ki jo želiš prebrati kasneje.":qq?"Za to iskanje ni zadetkov.":"Ni objav s tem filtrom.";
-  feed.innerHTML=(view==="feed"&&!qq?regBandHtml()+dayHtml(posts,!tag&&!areaSel&&kind==="all")+focusBandHtml(focusActive(),posts)+(!tag&&!areaSel&&kind==="all"?forYouHtml(posts):""):"")+areaRowHtml(posts.filter(p=>view!=="saved"||saved.has(p.id)),areaSel)+(list.length?list.map(card).join(""):`<div class="empty">${empty}</div>`);
+  feed.innerHTML=(view==="feed"&&!qq?regBandHtml()+dayHtml(posts,!tag&&!areaSel&&kind==="all")+focusBandHtml(focusActive(),posts)+(!tag&&!areaSel&&kind==="all"?forYouHtml(posts):""):"")+areaRowHtml(posts.filter(p=>view!=="saved"||saved.has(p.id)),areaSel)+(qq?sGradivoHtml(q)+(list.length?`<p class="qznote">${pl(list.length,["zadetek","zadetka","zadetki","zadetkov"])}, razvrščeni po ustreznosti.</p>`:""):"")+(list.length?list.map(card).join(""):`<div class="empty">${empty}</div>`);
 }
 
 /* ---- komentarji ---- */
@@ -1728,7 +1733,7 @@ document.addEventListener("click",async e=>{
 });
 document.addEventListener("input",e=>{
   const t=e.target;
-  if(t.id==="q"){q=t.value;render();return}
+  if(t.id==="q"){q=t.value;clearTimeout(qT);qT=setTimeout(render,160);return}
   if(t.id==="gq"){gQ=t.value;const l=$("#glist");if(l)l.innerHTML=gListHtml();return}
   if(t.id==="qzn"&&qzMake){qzMake.n=+t.value;$("#qznv").textContent=t.value;return}
   if(t.id==="qztitle"&&qzMake){qzMake.title=t.value;return}
@@ -1797,6 +1802,175 @@ $("#bell").addEventListener("click",()=>{if(isIOS&&!standalone&&!pushOK){toast("
 $("#pushyes").addEventListener("click",pushEnable);
 $("#pushno").addEventListener("click",()=>{ls.set("ou-push-later",Date.now()+3*24*3600*1000);pushUI()});
 
+/* ---- Iskanje: sklanjatve, sopomenke, razvrščanje po ustreznosti ----
+   Vsaka beseda poizvedbe se okrne na koren (»kolena« → »kolen«) in ujema začetek besede v objavi.
+   Sopomenke so v SRCH_SYN (skupine enakovrednih izrazov); kratice z VELIKIMI črkami se ujemajo samo v celoti.
+   Točke: naslov 10, oznake 7, povzetek in »Na kratko« 5, besedilo in vir 2; sopomenka 80 %, vse besede najdene +20. */
+const SRCH_SYN=[
+ ["obraba","artroza","osteoartroza","osteoartritis","degenerativna bolezen sklepa","OA"],
+ ["gonartroza","artroza kolena","obraba kolena"],["koksartroza","artroza kolka","obraba kolka"],["omartroza","artroza rame","obraba rame"],
+ ["zlom","fraktura","prelom"],["izpah","luksacija","dislokacija"],
+ ["endoproteza","proteza","artroplastika","TEP","totalna endoproteza"],
+ ["sprednja križna vez","ACL","LCA"],["zadnja križna vez","PCL","LCP"],["medialna kolateralna vez","MCL"],["lateralna kolateralna vez","LCL"],
+ ["meniskus","menisk"],["rotatorna manšeta","rotatorne manšete"],
+ ["okužba","infekcija"],["obprotezna okužba","periprotetična okužba","PJI"],["osteomielitis","okužba kosti"],["septični artritis","gnojni artritis","okužba sklepa"],
+ ["bolečina v križu","lumbalgija","ledvena bolečina","lumbago"],["hernija diska","izpad diska","diskus hernija","protruzija diska"],
+ ["spinalna stenoza","stenoza spinalnega kanala","lumbalna stenoza"],["radikulopatija","išias","ishialgija"],
+ ["osteoporoza","krhkost kosti","osteoporotični"],
+ ["venska trombembolija","VTE","tromboza","globoka venska tromboza","GVT","pljučna embolija"],["tromboprofilaksa","antikoagulacija","preprečevanje tromboze"],
+ ["kolk","kolčni sklep","koksa"],["koleno","kolenski sklep"],["rama","ramenski sklep","ramo"],["gleženj","skočni sklep"],["zapestje","zapestni sklep"],["komolec","komolčni sklep"],
+ ["stegnenica","femur"],["golenica","tibia"],["mečnica","fibula"],["nadlahtnica","humerus"],["koželjnica","radius"],["podlahtnica","ulna"],
+ ["ključnica","klavikula"],["lopatica","skapula"],["medenica","pelvis"],["čolničasta kost","skafoid"],["petnica","kalkaneus"],["skočnica","talus"],["pogačica","patela"],
+ ["ahilova tetiva","petna tetiva"],
+ ["zlom kolka","zlom vratu stegnenice","pertrohanterni zlom","zlom proksimalnega femurja"],
+ ["utesnitveni sindrom","kompartment sindrom"],["sindrom karpalnega kanala","karpalni kanal","CTS"],
+ ["teniški komolec","lateralni epikondilitis"],["golfski komolec","medialni epikondilitis"],["zamrznjena rama","adhezivni kapsulitis"],
+ ["ploska noga","ploskostopost","pes planus"],["razvojna displazija kolka","displazija kolka","RDK","DDH"],["epifizioliza","SCFE"],
+ ["tumor","novotvorba","neoplazma"],["zasevek","metastaza","zasevki"],
+ ["osteosinteza","fiksacija","učvrstitev"],["intramedularni žebelj","žebelj"],
+ ["živčna blokada","blokada","regionalna anestezija"],["fizioterapija","rehabilitacija"],["infiltracija","injekcija"],["PRP","plazma bogata s trombociti"],
+ ["kortikosteroid","steroid","kortizon"],["vez","ligament"],["tetiva","kita"],["hrustanec","hondralni"],
+ ["otrok","otroška ortopedija","otroški","pediatrični"],["poškodba","travma"],["revizija","reoperacija","ponovna operacija"],["razrahljanje","omajanje"],
+ ["avaskularna nekroza","osteonekroza","aseptična nekroza","AVN"],["revmatoidni artritis","RA"],
+ ["magnetna resonanca","MR","MRI"],["računalniška tomografija","CT"],["rentgen","RTG","rentgenogram"],["ultrazvok","UZ"],
+ ["hallux valgus","bunion"],["artroskopija","artroskopski"],["nestabilnost","labilnost"],["starostnik","starejši","geriatrični"]
+];
+const SRCH_STOP=new Set("in pri z s za na ali je so v vo po od do o ob ter kot ki se da ne the of and or a an to with by".split(" "));
+function sNorm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim()}
+function sStem(w){if(w.length<=3||/\d/.test(w))return w;let s=w,i=0;while(i<2&&s.length>3&&/[aeiou]$/.test(s)){s=s.slice(0,-1);i++}return s}
+function sWords(s){return sNorm(s).split(" ").filter(Boolean)}
+/* izraz → {exact, words: [koreni]} */
+function sTerm(t){const ab=/^[A-Z0-9]{2,5}$/.test(t);const ws=sWords(t).filter(w=>!SRCH_STOP.has(w));return {ab,words:ab?ws:ws.map(sStem)}}
+const SRCH_G=SRCH_SYN.map(g=>g.map(sTerm));
+function sHit(set,stem,ab){
+  if(ab||stem.length<=2)return set.has(stem);
+  if(stem.length===3){for(const w of set)if(w===stem||(w.length<=4&&w.startsWith(stem)))return true;return false}
+  for(const w of set)if(w.startsWith(stem))return true;return false;
+}
+function sTermHit(set,t){return t.words.length>0&&t.words.every(s=>sHit(set,s,t.ab))}
+function sQuery(text){
+  const raw=String(text||"").split(/[^A-Za-z0-9ČŠŽĆĐčšžćđ]+/).filter(Boolean).filter(w=>!SRCH_STOP.has(sNorm(w)));
+  const toks=raw.map(w=>{const ab=/^[A-Z0-9]{2,5}$/.test(w)||sNorm(w).length<=3;const n=sNorm(w);return {n,stem:ab?n:sStem(n),ab:/^[A-Z0-9]{2,5}$/.test(w)}}).filter(t=>t.n);
+  const used=new Set(), concepts=[];
+  const same=(a,b)=>a===b||(a.length>=4&&b.length>=4&&(a.startsWith(b)||b.startsWith(a)));
+  // večbesedni izrazi iz sopomenk (npr. »sprednja križna vez«)
+  SRCH_G.forEach(g=>g.forEach(t=>{
+    if(t.ab||t.words.length<2)return;
+    const idx=t.words.map(s=>toks.findIndex((k,i)=>!used.has(i)&&same(k.stem,s)));
+    if(idx.every(i=>i>=0)&&new Set(idx).size===idx.length){idx.forEach(i=>used.add(i));concepts.push({alts:[{t,w:1},...g.filter(x=>x!==t).map(x=>({t:x,w:.8}))]})}
+  }));
+  toks.forEach((k,i)=>{
+    if(used.has(i))return;
+    const own={t:{ab:k.ab,words:[k.stem]},w:1}, alts=[own];
+    SRCH_G.forEach(g=>{if(g.some(t=>t.words.length===1&&(t.ab?t.words[0]===k.n:same(t.words[0],k.stem))))g.forEach(t=>alts.push({t,w:.8}))});
+    concepts.push({alts});
+  });
+  return concepts;
+}
+function sFields(p){
+  if(p._sf)return p._sf;
+  const S=x=>new Set(sWords(x));
+  return p._sf=[[S(p.title),10],[S((p.tags||[]).join(" ")),7],[S([p.summary,p.hook,p.why].join(" ")),5],[S([p.text,p.source].join(" ")),2]];
+}
+function sScore(fields,concepts){
+  let sc=0,m=0;
+  for(const c of concepts){
+    let best=0;
+    for(const a of c.alts){
+      for(const [set,wt] of fields){const v=wt*a.w;if(v>best&&sTermHit(set,a.t))best=v}
+      if(!best&&a.t.words.length>1){let mn=99;for(const st of a.t.words){let f=0;for(const [set,wt] of fields)if(wt>f&&sHit(set,st,a.t.ab))f=wt;mn=Math.min(mn,f)}if(mn&&mn<99)best=Math.max(best,mn*a.w*.7)}
+    }
+    if(best){sc+=best;m++}
+  }
+  return m?sc+(m===concepts.length?20:0)+m*3:0;
+}
+function sRank(list,text){
+  const cs=sQuery(text);if(!cs.length)return list;
+  return list.map(p=>({p,s:sScore(sFields(p),cs)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s||b.p.sortKey-a.p.sortKey).map(x=>x.p);
+}
+function sGradivoHtml(text){
+  if(!gIdx)return "";const cs=sQuery(text);if(!cs.length)return "";
+  const S=x=>new Set(sWords(x));
+  const hit=gIdx.filter(t=>t.pub).map(t=>({t,s:sScore(t._sf||(t._sf=[[S(t.title),10],[S([t.chapter,t.part_title].join(" ")),5],[S(t.summary),5]]),cs)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,3);
+  return hit.length?`<div class="gsr"><b>V Gradivu</b>${hit.map(x=>`<button data-gopen="${esc(x.t.id)}"><span>${esc(x.t.title)}</span>›</button>`).join("")}</div>`:"";
+}
+
+/* ---- Slovar strokovnih izrazov: neoznačeni izrazi v besedilu, dotik ali dolg pritisk odpre oblaček ----
+   Podatki: rpc slovar_list (samo preverjeni izrazi) [{t,f[],e}], predpomnilnik ou-slovar. */
+var GL=null,GLmap=null,GLab=null;
+function glBuild(list){
+  GL=[];GLmap=new Map();GLab=new Map();
+  (Array.isArray(list)?list:[]).forEach((x,i)=>{
+    if(!x||typeof x.t!=="string"||typeof x.e!=="string")return;
+    const ent={t:x.t,e:x.e};GL.push(ent);
+    [x.t,...(Array.isArray(x.f)?x.f:[])].forEach(f=>{
+      f=String(f||"").trim();if(!f)return;
+      if(/^[A-ZČŠŽ0-9]{2,6}$/.test(f)){GLab.set(f,ent);return}
+      const st=sWords(f).map(sStem);if(!st.length||st.join("").length<4)return;
+      const k=st[0].slice(0,4),arr=GLmap.get(k)||[];arr.push({st,ent});arr.sort((a,b)=>b.st.length-a.st.length);GLmap.set(k,arr);
+    });
+  });
+}
+function glWordHit(w,st){return w.startsWith(st)&&w.length-st.length<=3}
+function glWrap(str){
+  str=String(str??"");
+  if(!GLmap||!GL.length)return esc(str);
+  const re=/[A-Za-zÀ-žČŠŽĆĐčšžćđ0-9]+/g,tk=[];let m;
+  while((m=re.exec(str)))tk.push({s:m.index,e:m.index+m[0].length,raw:m[0],n:sNorm(m[0])});
+  let h="",pos=0;
+  for(let i=0;i<tk.length;i++){
+    const t=tk[i];let ent=null,j=i;
+    if(GLab.has(t.raw))ent=GLab.get(t.raw);
+    else if(t.n.length>=4){
+      for(const c of (GLmap.get(t.n.slice(0,4))||[])){
+        if(i+c.st.length>tk.length)continue;
+        let ok=true;for(let k=0;k<c.st.length;k++){const a=tk[i+k];if(k&&!/^[\s-]+$/.test(str.slice(tk[i+k-1].e,a.s))){ok=false;break}if(!glWordHit(a.n,c.st[k])){ok=false;break}}
+        if(ok){ent=c.ent;j=i+c.st.length-1;break}
+      }
+    }
+    if(!ent)continue;
+    h+=esc(str.slice(pos,t.s))+`<span class="gl" data-gl="${GL.indexOf(ent)}">${esc(str.slice(t.s,tk[j].e))}</span>`;pos=tk[j].e;i=j;
+  }
+  return h+esc(str.slice(pos));
+}
+async function glLoad(){
+  const c=ls.get("ou-slovar",null);
+  if(c&&!GL){glBuild(c.d);}
+  if(c&&Date.now()-c.ts<6*3600e3)return;
+  try{const d=await rpc("slovar_list");if(!Array.isArray(d))return;const ch=!c||JSON.stringify(c.d)!==JSON.stringify(d);ls.set("ou-slovar",{ts:Date.now(),d});if(ch){glBuild(d);if(openMore.size||gOpen)render()}}catch(_){}
+}
+let glPop=null,glTimer=null,glStart=null,glSkip=0;
+function glClose(){if(glPop){glPop.remove();glPop=null}}
+function glShow(sp){
+  const ent=GL&&GL[+sp.dataset.gl];if(!ent)return;
+  glClose();try{const sel=getSelection();if(sel)sel.removeAllRanges()}catch(_){}
+  const d=document.createElement("div");d.className="glpop";d.setAttribute("role","dialog");
+  d.innerHTML=`<b>${esc(ent.t.charAt(0).toUpperCase()+ent.t.slice(1))}</b><p>${esc(ent.e)}</p><small>Slovar izrazov</small>`;
+  document.body.appendChild(d);glPop=d;
+  const r=sp.getBoundingClientRect(),W=innerWidth,pw=d.offsetWidth,ph=d.offsetHeight;
+  let x=Math.min(Math.max(12,r.left+r.width/2-pw/2),W-pw-12),y=r.bottom+8;
+  if(y+ph>innerHeight-12&&r.top-ph-8>12)y=r.top-ph-8;
+  d.style.left=x+"px";d.style.top=y+"px";
+  if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}
+}
+document.addEventListener("pointerdown",e=>{
+  if(glPop&&!e.target.closest(".glpop")){glClose();glSkip=Date.now()}
+  const sp=e.target.closest&&e.target.closest(".gl");clearTimeout(glTimer);if(!sp)return;
+  glStart={x:e.clientX,y:e.clientY};glTimer=setTimeout(()=>{glShow(sp);glSkip=Date.now()},480);
+},{passive:true});
+document.addEventListener("pointermove",e=>{if(glStart&&Math.hypot(e.clientX-glStart.x,e.clientY-glStart.y)>10){clearTimeout(glTimer);glStart=null}},{passive:true});
+["pointerup","pointercancel"].forEach(ev=>document.addEventListener(ev,()=>{clearTimeout(glTimer);glStart=null},{passive:true}));
+document.addEventListener("contextmenu",e=>{const sp=e.target.closest&&e.target.closest(".gl");if(!sp)return;e.preventDefault();clearTimeout(glTimer);if(!glPop){glShow(sp);glSkip=Date.now()}});
+document.addEventListener("click",e=>{
+  const sp=e.target.closest(".gl");if(!sp)return;
+  if(Date.now()-glSkip<700)return;
+  try{const sel=getSelection();if(sel&&String(sel).length)return}catch(_){}
+  glShow(sp);
+});
+addEventListener("scroll",()=>{if(glPop&&Date.now()-glSkip>400)glClose()},{passive:true});
+addEventListener("resize",glClose);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")glClose()});
+
 /* ---- Gradivo: učne teme po kazalu (del → poglavje → tema) ----
    Kazalo: rpc gradivo_index (vse teme; objavljene imajo summary in posts), tema: rpc gradivo_get.
    Teme napiše in preveri samodejno opravilo; neobjavljene so vidne kot »v pripravi«. */
@@ -1859,10 +2033,10 @@ function gTopicHtml(){
       <div class="gcrumb">${esc(g.part_title)}${g.chapter?" · "+esc(g.chapter):""}</div>
       <h2>${esc(g.title)}</h2>
       <div class="meta">${Math.max(1,Math.round(w/200))} min branja${g.updated?" · preverjeno "+esc(fmtDate(String(g.updated).slice(0,10))):""}</div>
-      ${g.summary?`<p class="sum">${esc(g.summary)}</p>`:""}
+      ${g.summary?`<p class="sum">${glWrap(g.summary)}</p>`:""}
       ${figHtml(g)}
       <div class="more">${fmtText(text)}</div>
-      ${g.key.length?`<div class="gkey"><b>ZAPOMNI SI</b><ul>${g.key.map(k=>`<li>${esc(k)}</li>`).join("")}</ul></div>`:""}
+      ${g.key.length?`<div class="gkey"><b>ZAPOMNI SI</b><ul>${g.key.map(k=>`<li>${glWrap(k)}</li>`).join("")}</ul></div>`:""}
       ${quizHtml(qp)}
       ${g.sources.length?`<div class="gsrc"><b>Viri</b><ul>${g.sources.map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a></li>`).join("")}</ul></div>`:""}
       ${rp.length?`<div class="grel"><b>Povezane objave</b>${rp.map(p=>`<button data-fy="${esc(p.id)}">${esc(p.title)}</button>`).join("")}</div>`:""}
