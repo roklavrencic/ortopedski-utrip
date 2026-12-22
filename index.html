@@ -2051,7 +2051,7 @@ function renderGradivo(){
   const all=gIdx||[], pub=all.filter(t=>t.pub).length;
   feed.innerHTML=`<div class="ucard"><h2>Gradivo</h2>
     <p>Učne teme za specialistični izpit, urejene po področjih. Vsako temo prebereš v največ štirih minutah, na koncu so tri vprašanja za preverjanje.</p>
-    ${all.length?`<div class="gprog"><i style="width:${Math.round(100*pub/all.length)}%"></i></div><div class="meta">Objavljenih ${pub} od ${all.length} tem. Nove teme dodajamo vsak teden.</div>`:""}</div>
+    ${all.length?`<div class="gprog"><i style="width:${Math.round(100*pub/all.length)}%"></i></div><div class="meta">Objavljenih ${pub} od ${all.length} tem. Nove teme dodajamo vsak dan.</div>`:""}</div>
     <div class="gwrap"><input type="search" class="gsearch" id="gq" placeholder="Išči temo, npr. ACL, Weber, skolioza …" aria-label="Iskanje po gradivu" autocomplete="off" value="${esc(gQ)}">
     <div class="gleg">A: ključne teme · B: pomembne · C: dodatne. Sive teme so še v pripravi.</div>
     <div id="glist">${gListHtml()}</div></div>`;
