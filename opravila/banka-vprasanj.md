@@ -4,7 +4,7 @@ Vprašanja bodo reševali specializanti ortopedije, zato mora biti vsak odgovor 
 
 0. POTEK
 - Najprej obdelaj prijave napak (točka 1), nato dopolni banko (točke 2–5).
-- Preberi stanje banke (točka 6.1). Polje need pove, koliko novih vprašanj moraš danes dodati (25 na dan; če je v banki manj kot 100 aktivnih vprašanj, toliko, da jih bo vsaj 100).
+- Preberi stanje banke (točka 6.1). Polje need pove, koliko novih vprašanj moraš danes dodati (10 na dan; če je v banki manj kot 100 aktivnih vprašanj, toliko, da jih bo vsaj 100).
 - Vprašanja dodajaj v paketih po največ 25 (točka 6.3), da se delo sproti shranjuje.
 
 1. PRIJAVE NAPAK
