@@ -6,6 +6,7 @@ NAMEN: Gradivo je urejen učbenik za specialistični izpit iz ortopedije (zgradb
 - Na začetku z `TZ=Europe/Ljubljana date` preveri dan in čas.
 - PONEDELJEK: piši teme eno za drugo od 18:00 do 18:50 oziroma dokler ti ne zmanjka kvote; števila tem ni treba omejiti.
 - DRUGI DNEVI (torek–nedelja): napiši in shrani 4 teme, nato zaključi. Pete teme ne prevzemi.
+- IZJEMA samo za petek, 25. 12. 2026: ta dan napiši in shrani 10 tem namesto 4, nato zaključi. Časovna omejitev 19:20 in zahteve za kakovost veljajo tudi takrat. Druge dni to izjemo prezri.
 - Pred vsako novo temo znova preveri čas. Ob ponedeljkih od 18:50 naprej, druge dni pa od 19:20 naprej nove teme ne začni; temo, ki jo takrat še pišeš, dokončaj in shrani, nato zaključi. Pri ročnem zagonu izven teh ur napiši največ eno temo.
 - Zanka: prevzemi naslednjo temo (točka 6.1), jo pripravi po točkah 1–5, shrani (točka 6.2), nato preveri čas (druge dni tudi število shranjenih tem) in nadaljuj z naslednjo temo. Med temami ne piši povzetkov.
 - Kakovost je pomembnejša od števila tem. Vsako temo napiši kakovostno, strokovno in pravilno: vsak podatek temeljito preveri v virih in si ničesar ne izmišljuj. Raje napiši manj tem kot eno s pomanjkljivo preverjenimi podatki.
