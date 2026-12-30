@@ -62,7 +62,7 @@ Pomembna polja v `data`:
 - Funkcija `cleanPost()` v `index.html` je merodajna za to, kaj aplikacija sprejme.
 
 ## Tematsko obdobje
-`public.settings` ima ključ `focus` z vrednostjo `{area, label, from, to, note}`. Aplikacija ga prikaže kot pas na vrhu in ponudi filter po oznaki `area`. Nastavlja ga samo lastnik (opravila ga le berejo). December 2026 je bil po lastnikovi odločitvi brez tematskega obdobja. Januar 2027 je »Mesec hrbtenice« (`area` hrbtenica, 1.–31. 1. 2027): najmanj 70 % objav je s tega področja (točka 2a v navodilih opravil).
+`public.settings` ima ključ `focus` z vrednostjo `{area, label, from, to, note}`. Aplikacija ga prikaže kot pas na vrhu in ponudi filter po oznaki `area`. Nastavlja ga samo lastnik (opravila ga le berejo). December 2026 je bil po lastnikovi odločitvi brez tematskega obdobja. Januar 2027 je »Mesec hrbtenice« (`area` hrbtenica, 1.–31. 1. 2027). V vsakem tematskem obdobju, tudi prihodnjih, je najmanj 75 % objav s področja obdobja (lastnikova odločitev 30. 12. 2026, prej 70 %; točka 2a v navodilih jutranjih raziskav in učnih tem).
 
 ## Obvestila (kratko, podrobno v docs/ZALEDJE.md)
 - Uporabnik obvestila vklopi z zvončkom ali s pasico. Naročnina se shrani prek RPC `add_push_sub`.
